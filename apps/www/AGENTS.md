@@ -91,10 +91,6 @@ because their human purposes differ.
 - Respect reduced motion and responsive behavior. Keep ordinary documentation,
   forms, navigation, and installation controls functional and understandable,
   including keyboard access and visible focus.
-- Use the [installed Impeccable skill](.agents/skills/impeccable/SKILL.md)
-  for substantial visual/UX redesign work.
-- Do not load or invoke Impeccable for small bug fixes, copy changes, or
-  ordinary implementation work.
 
 ## Verification
 
@@ -122,8 +118,6 @@ because their human purposes differ.
 - Do not refactor unrelated components simply because they are nearby.
 - Stop when the requested website task and focused checks are complete.
 
-For React/Next.js code, use the local
-[React best practices](.agents/skills/vercel-react-best-practices/SKILL.md)
-within the requested scope. Scope custom styles beneath `.foundation` or dedicated
-gallery classes; preserve Fumadocs theme imports and providers. Check a
-representative docs page when changing shared styles.
+Scope custom styles beneath `.foundation` or dedicated gallery classes;
+preserve Fumadocs theme imports and providers. Check a representative docs page
+when changing shared styles.

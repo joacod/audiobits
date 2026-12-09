@@ -176,10 +176,9 @@ keep related stage, playback and source controls close together.
 Homepage previews use three columns and stack below (760px). Catalog covers use
 three columns, two below (1000px) and one below (600px). Catalog detail navigation
 is grouped, becoming a menu on small screens; the browsing index has no sidebar.
-Controls retain their existing (44px)
-minimum targets and visible keyboard focus. Surface composition belongs in the
-[homepage](.impeccable/surfaces/app-page-tsx.md) and
-[catalog](.impeccable/surfaces/app-catalog-page-tsx.md) records.
+Controls retain their existing (44px) minimum targets and visible keyboard focus.
+Route-level surface composition lives in [app/page.tsx](app/page.tsx) and
+[app/catalog/page.tsx](app/catalog/page.tsx).
 
 ## Elevation & Depth
 
