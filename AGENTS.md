@@ -109,8 +109,8 @@ accurate. Briefly justify substantial README additions in the relevant PR.
 - Read the nearest nested `AGENTS.md` before changing a subproject.
 - `docs/development.md` is the command/reference guide.
 - Read `docs/releases.md` only for an explicit release/publication task.
-- Do not load website design/Impeccable context unless the task involves
-  substantial `apps/www` design or UX work.
+- Do not load `apps/www` design docs unless the task involves substantial
+  `apps/www` design or UX work.
 
 ## Delivery
 
