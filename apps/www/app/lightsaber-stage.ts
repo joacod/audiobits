@@ -561,6 +561,17 @@ export function mountBladeStage3D(
     signal: events.signal,
   });
   surface.addEventListener(
+    "focusout",
+    (event) => {
+      if (surface.contains(event.relatedTarget as Node | null)) return;
+      if (pointer === null && host.control.state === "stopped") return;
+      releasePointer();
+      reset();
+      host.stop();
+    },
+    { signal: events.signal },
+  );
+  surface.addEventListener(
     "keydown",
     (event) => {
       if (
