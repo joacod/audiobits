@@ -54,8 +54,8 @@ has no dependencies, resolves installed symlinks and only prints launch settings
 
 | Tool                  | Inputs and result                                                                                                                                                                                    |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `inspect_project`     | Optional `projectPath`; installed version, schema, capabilities and diagnostics.                                                                                                                     |
-| `search_catalog`      | Optional `query`, `category`, `limit` (1 to 10); ranked offline metadata. Empty query lists entries.                                                                                                 |
+| `inspect_project`     | Optional `projectPath`, `compact`. Returns version, capabilities and diagnostics. Full results include paths and schema.                                                                             |
+| `search_catalog`      | Optional query, facets, `limit` (1 to 10) and `cursor`. Returns ranked offline metadata with reasons.                                                                                                |
 | `get_catalog_item`    | Required `name`; metadata, source manifest, immutable shadcn instructions and requirements. Optional `projectPath` checks compatibility. Optional `sourcePaths` explicitly retrieves declared files. |
 | `validate_recipe`     | Required JSON `recipe`, optional `projectPath`; installed validator result with `code`, `path`, `message` issues.                                                                                    |
 | `check_compatibility` | Required `name`, optional `projectPath`; schema/capability mismatches and application requirements.                                                                                                  |
@@ -84,7 +84,22 @@ SHA-256 hashes, with one immutable public GitHub commit. It contains no recipe o
 experience implementation. Item manifests contain recipes, sound controllers and
 integration guides, excluding demo hosts, renderers and HTML. Search, inspection, compatibility and validation
 perform no server network requests and need no GitHub access. Intent search ranks
-tokens from registry titles, descriptions, tags and categories.
+tokens from registry metadata, including the four layers of `meta.brief`.
+Each tool advertises strict success and diagnostic objects. Tool failures
+return `isError` with `diagnostic` containing `code`, `message` and `action`.
+Malformed arguments are rejected by the SDK before tool execution.
+
+Start with `inspect_project` and `{"compact":true}` for a smaller response.
+Search with `{"category":"experience","role":"echo","material":"wood","timbre":"warmth"}`
+to find `woodEcho` in `echo-probe`. Filters apply together to each export.
+Use `category` for registry or functional categories, `kind` for playback,
+`domain` for the perceived source, `tags` for all requested tags and
+`ucs` for a verified `version` and `catId` pair. Timbre attributes match
+at 60 or above on the 0 to 100 design scale. Free-text `query` ranks partial
+matches. Compare `matchReasons` and the highest scoring `matchingExports`.
+An empty query lists all matching installs. Repeat the search with
+`nextCursor` as `cursor` until null. A changed revision, query or filters
+invalidate the cursor.
 
 Calling `get_catalog_item` without `sourcePaths` retrieves no source. On explicit
 request, only files declared for the selected item can be read. Remote retrieval

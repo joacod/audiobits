@@ -22,6 +22,11 @@ export type BrowserEntry = Preview & {
   group: string;
   category: string;
   domain: string;
+  functionalCategory?: string;
+  material?: string;
+  roles?: string[];
+  timbre?: readonly string[];
+  ucs?: string;
   tags: string[];
   family: VisualFamily;
   source?: SoundSource;
@@ -54,7 +59,12 @@ const publicFacets = {
   Category: (entry: BrowserEntry) => entry.category,
   Playback: (entry: BrowserEntry) => entry.recipe.kind,
   Domain: (entry: BrowserEntry) => entry.domain,
-  Timbre: (entry: BrowserEntry) =>
+  Function: (entry: BrowserEntry) => entry.functionalCategory ?? [],
+  Role: (entry: BrowserEntry) => entry.roles ?? [],
+  Material: (entry: BrowserEntry) => entry.material ?? [],
+  Tag: (entry: BrowserEntry) => entry.tags,
+  Timbre: (entry: BrowserEntry) => [...(entry.timbre ?? [])],
+  Source: (entry: BrowserEntry) =>
     entry.recipe.layers.map(({ source }) =>
       source.type === "oscillator" ? source.waveform : source.type,
     ),
@@ -89,18 +99,24 @@ export function SoundBrowser({
 }) {
   const session = useCollectionSession(entries);
   const [query, setQuery] = useState("");
-  const facets = review
-    ? {
-        Status: (entry: BrowserEntry) =>
-          entry.status === "reject"
-            ? ["reject"]
-            : ["active", entry.status ?? "unreviewed"],
-        Repo: (entry: BrowserEntry) => entry.repo!,
-        Category: publicFacets.Category,
-        Playback: publicFacets.Playback,
-        Timbre: publicFacets.Timbre,
-      }
-    : publicFacets;
+  const facets: Record<string, (entry: BrowserEntry) => string | string[]> =
+    review
+      ? {
+          Status: (entry: BrowserEntry) =>
+            entry.status === "reject"
+              ? ["reject"]
+              : ["active", entry.status ?? "unreviewed"],
+          Repo: (entry: BrowserEntry) => entry.repo!,
+          Category: publicFacets.Category,
+          Playback: publicFacets.Playback,
+          Timbre: publicFacets.Source,
+        }
+      : {
+          ...publicFacets,
+          ...(entries.some((entry) => entry.ucs)
+            ? { UCS: (entry: BrowserEntry) => entry.ucs ?? [] }
+            : {}),
+        };
   const [filters, setFilters] = useState<Record<string, string>>(
     review ? { Status: "active" } : {},
   );
@@ -119,6 +135,12 @@ export function SoundBrowser({
       entry.group,
       entry.category,
       entry.domain,
+      entry.functionalCategory,
+      entry.material,
+      entry.ucs,
+      entry.recipe.kind,
+      ...(entry.roles ?? []),
+      ...(entry.timbre ?? []),
       ...entry.tags,
       entry.source?.parent,
     ]

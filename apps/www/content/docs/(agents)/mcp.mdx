@@ -19,7 +19,7 @@ does not register or start this server.
 | Tool                  | Purpose                                                                                                                                                     |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `inspect_project`     | Report the installed runtime version, schema, capabilities, and diagnostics.                                                                                |
-| `search_catalog`      | Search offline catalog metadata by query or category.                                                                                                       |
+| `search_catalog`      | Rank offline matches by intent and filter by sound characteristics.                                                                                         |
 | `get_catalog_item`    | Return an item's metadata, declared source manifest, install commands, and requirements. Optional `sourcePaths` explicitly retrieves declared source files. |
 | `validate_recipe`     | Validate JSON recipe data with the consumer's installed runtime.                                                                                            |
 | `check_compatibility` | Compare an item's declared requirements with installed schema and capabilities.                                                                             |
@@ -36,6 +36,37 @@ hash checks. Manifests contain portable recipes, sound controllers and integrati
 guides, excluding showcase hosts, renderers and HTML. Connect those sounds to
 existing application inputs using the included examples. Returned source is
 review material; the server never installs or executes it. Install reviewed source through the [registry workflow](/docs/catalog).
+
+## Find a sound
+
+When the connected tool schema supports it, pass `{"compact": true}` to
+`inspect_project` for version, capabilities and diagnostics without local
+paths or the full recipe schema. Omit the flag for the full result.
+
+Try these arguments with `search_catalog` to find a warm wooden reflection.
+
+```json
+{
+  "category": "foley",
+  "role": "echo",
+  "domain": "solid",
+  "material": "wood",
+  "kind": "one-shot",
+  "tags": ["sonar"],
+  "timbre": "warmth"
+}
+```
+
+Read `matchReasons` and `matchingExports` on each hit. Here the export is
+`woodEcho`. Request `get_catalog_item` with `{"name": "echo-probe"}` for
+the installation manifest. The [browser](/catalog/browse) uses the same
+timbre threshold of 60 out of 100 for design targets.
+
+An empty search lists items in pages of up to ten. Repeat the query and
+filters with the returned `nextCursor` as `cursor` until it is `null`.
+Use the returned revision to identify the catalog. Each tool advertises a
+structured result schema. On a tool error, read the diagnostic code, message
+and suggested action. A completed validation can still report recipe issues.
 
 ## Configure a local client
 

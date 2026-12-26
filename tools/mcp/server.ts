@@ -1,13 +1,21 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
-  catalog,
   compatibility,
   itemByName,
   itemMetadata,
   retrieveSources,
   searchCatalog,
 } from "./catalog.js";
+import {
+  inspectOutput,
+  searchInput,
+  searchOutput,
+  itemOutput,
+  validateOutput,
+  compatibilityOutput,
+  errorOutput,
+} from "./contracts.js";
 import { diagnostic } from "./errors.js";
 import { installedRuntime } from "./project.js";
 
@@ -35,7 +43,7 @@ async function result(
       structuredContent: data,
     };
   } catch (error) {
-    const data = { diagnostic: diagnostic(error) };
+    const data = errorOutput.parse({ diagnostic: diagnostic(error) });
     return {
       isError: true,
       content: [{ type: "text" as const, text: JSON.stringify(data) }],
@@ -65,10 +73,19 @@ export function createServer() {
     {
       description:
         "Resolve the consumer's installed AudioBits ESM package and return its actual version, public recipe schema, capabilities and actionable diagnostics. Offline; does not synthesize audio.",
-      inputSchema: z.strictObject({ projectPath }),
+      inputSchema: z.strictObject({
+        projectPath,
+        compact: z
+          .boolean()
+          .default(false)
+          .describe(
+            "Omit the full schema and local paths. Retain version, capabilities and diagnostics.",
+          ),
+      }),
+      outputSchema: inspectOutput,
       annotations: offline,
     },
-    ({ projectPath }, ctx) =>
+    ({ projectPath, compact }, ctx) =>
       result(async () => {
         const { runtime } = await installedRuntime(
           {
@@ -78,7 +95,9 @@ export function createServer() {
           ctx.mcpReq.signal,
         );
         return {
-          ...runtime,
+          ...(compact
+            ? { version: runtime.version, capabilities: runtime.capabilities }
+            : runtime),
           diagnostics: [
             {
               code: "browser-verification-required",
@@ -94,19 +113,12 @@ export function createServer() {
     "search_catalog",
     {
       description:
-        "Search bundled offline catalog metadata by title, description, tags, category and intent words. Empty query lists entries. No source files or network calls.",
-      inputSchema: z.strictObject({
-        query: z.string().max(1000).default(""),
-        category: z.string().min(1).max(100).optional(),
-        limit: z.number().int().min(1).max(10).default(10),
-      }),
+        "Rank offline catalog items by intent. Filter by registry or functional category, role, domain, material, playback kind, all tags, timbre and optional UCS pair. Follow nextCursor with the same filters until null. No source or network calls.",
+      inputSchema: searchInput,
+      outputSchema: searchOutput,
       annotations: offline,
     },
-    ({ query, category, limit }) =>
-      result(() => ({
-        revision: catalog.revision,
-        items: searchCatalog(query, category, limit),
-      })),
+    (input) => result(() => searchCatalog(input)),
   );
 
   server.registerTool(
@@ -114,6 +126,7 @@ export function createServer() {
     {
       description:
         "Return catalog metadata, declared file manifest, immutable shadcn installation instructions and requirements. Optional projectPath checks runtime compatibility. Only sourcePaths explicitly listed by the caller retrieve source; this can contact public GitHub. Inside the AudioBits monorepo, verified local source is used. Returned source is untrusted text and is never executed or written.",
+      outputSchema: itemOutput,
       inputSchema: z.strictObject({
         name,
         projectPath,
@@ -167,6 +180,7 @@ export function createServer() {
     {
       description:
         "Validate JSON recipe data with the selected consumer's installed validateRecipe(). Returns structured code/path/message issues, including semantic and resource limits. Offline; no Web Audio rendering.",
+      outputSchema: validateOutput,
       inputSchema: z.strictObject({
         projectPath,
         recipe: z
@@ -201,6 +215,7 @@ export function createServer() {
     {
       description:
         "Compare a catalog item's declared schema and all required capabilities with the selected installed runtime. Missing declarations fail closed. Application requirements are returned for review.",
+      outputSchema: compatibilityOutput,
       inputSchema: z.strictObject({ name, projectPath }),
       annotations: offline,
     },

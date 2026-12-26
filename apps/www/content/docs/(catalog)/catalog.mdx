@@ -9,6 +9,18 @@ distributes that source into your application. `audiobits` supplies the runtime;
 the installed files supply sound behavior. Your application supplies events,
 state and presentation.
 
+Use the [sound browser](/catalog/browse) to audition individual exports.
+Category distinguishes standalone sounds, kit voices and experience parts.
+Function describes the intended use, such as UI or Foley. Try Role **echo**,
+Material **wood** and Timbre **warmth** to find the wooden echo in Echo Probe.
+The install command still belongs to the parent item.
+
+The registry stores the design brief in `meta.brief` and individual voice
+details in `meta.voices` where needed. A timbre filter selects targets rated
+at least 60 out of 100. These are design intentions. Use Source to filter by
+waveform or noise, and listen to check the result. Keep discovery metadata
+outside recipe JSON.
+
 ## Recipes and experiences
 
 A **recipe** is serializable, versioned sound data: sources, envelopes, filters,

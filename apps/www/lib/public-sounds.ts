@@ -1,4 +1,5 @@
 import type { Recipe } from "audiobits";
+import { soundFacets } from "../../../tools/mcp/facets";
 import * as drums from "../../../catalog/recipes/rock-drum-kit/recipe";
 import * as charge from "../../../catalog/experiences/energy-charge/recipe";
 import * as thruster from "../../../catalog/experiences/reactive-thruster/recipe";
@@ -18,6 +19,22 @@ import { sounds } from "./gallery";
 import { registryItem } from "./registry";
 import type { VisualFamily } from "./waveform-painter";
 
+function discovery(item: ReturnType<typeof registryItem>, exportName: string) {
+  const { category, domain, material, roles, tags, timbre, ucs } = soundFacets(
+    item.meta,
+    exportName,
+  );
+  return {
+    functionalCategory: category,
+    domain,
+    material,
+    roles,
+    tags,
+    timbre,
+    ucs: ucs ? [ucs.catId, ucs.version].join(" ") : undefined,
+  };
+}
+
 function parts(
   parent: string,
   module: Record<string, Recipe>,
@@ -34,12 +51,7 @@ function parts(
     family,
     group: item.title,
     category: kit ? "Kit voice" : "Experience part",
-    domain: item.meta.tags.includes("music")
-      ? "Music"
-      : parent === "echo-probe"
-        ? "Acoustic"
-        : "Sci-fi",
-    tags: item.meta.tags,
+    ...discovery(item, exportName),
     source: { parent, exportName, original: recipe },
   }));
 }
@@ -50,7 +62,6 @@ export const publicSounds = [
     .filter((entry) => entry.slug !== "rock-drum-kit")
     .map((entry) => {
       const { slug, title, preview, source } = entry;
-      const tags = registryItem(slug).meta.tags;
       return {
         id: slug,
         title,
@@ -58,12 +69,7 @@ export const publicSounds = [
         recipe: sounds[slug],
         family: preview.family,
         category: "Standalone",
-        domain: tags.includes("music")
-          ? "Music"
-          : ["impact", "thruster", "whoosh"].includes(slug)
-            ? "Physical"
-            : "Interface",
-        tags,
+        ...discovery(registryItem(slug), source.exportName),
         source: {
           parent: slug,
           exportName: source.exportName,

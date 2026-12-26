@@ -157,6 +157,20 @@ test("mobile filters and parent sources stay usable", async ({
     "import { rockSnare }",
   );
   await page.getByRole("searchbox").fill("wood echo");
+  for (const [label, value] of Object.entries({
+    Function: "foley",
+    Domain: "solid",
+    Role: "echo",
+    Material: "wood",
+    Playback: "one-shot",
+    Timbre: "warmth",
+    Tag: "sonar",
+  }))
+    await page.getByLabel(label, { exact: true }).selectOption(value);
+  await expect(page.locator(".sound-queue button")).toHaveCount(1);
+  await page.getByLabel("Material", { exact: true }).selectOption("glass");
+  await expect(page.locator(".sound-queue button")).toHaveCount(0);
+  await page.getByLabel("Material", { exact: true }).selectOption("wood");
   await page
     .getByLabel("Category", { exact: true })
     .selectOption("Experience part");

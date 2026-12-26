@@ -13,6 +13,12 @@ choosing a coordinated experience. Offline, inspect local files and any
 available reviewed registry manifest. With no suitable local source, follow
 [recipe design](recipe-design.md) using installed exports.
 
+In registries with `meta.brief`, compare the four design layers and check
+`meta.voices` for export-specific role, material, playback kind and timbre.
+For example, `woodEcho` and `glassEcho` share the `echo-probe` install.
+Keep the brief out of recipe JSON. A UCS mapping requires both the edition
+and a verified CatID. A missing mapping leaves the functional role usable.
+
 The GitHub source registry distributes editable source, independently of the
 runtime package. It is available without a monorepo checkout or MCP. From the
 consumer's project, inspect available items and the relevant payload:

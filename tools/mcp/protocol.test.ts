@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import registry from "../../registry.json" with { type: "json" };
 import { fixture, protocolClient, call } from "./fixtures.js";
 
 let external: Awaited<ReturnType<typeof fixture>>;
@@ -42,6 +43,28 @@ test("actual SDK client initializes stdio and discovers precisely five tools", a
     "search_catalog",
     "validate_recipe",
   ]);
+  for (const tool of tools.tools) {
+    expect(tool.outputSchema).toMatchObject({
+      type: "object",
+      anyOf: expect.arrayContaining([
+        expect.objectContaining({
+          required: ["diagnostic"],
+          additionalProperties: false,
+          properties: {
+            diagnostic: expect.objectContaining({
+              required: ["code", "message", "action"],
+              additionalProperties: false,
+            }),
+          },
+        }),
+      ]),
+    });
+    for (const branch of tool.outputSchema!.anyOf as object[])
+      expect(branch).toMatchObject({
+        type: "object",
+        additionalProperties: false,
+      });
+  }
   expect(connection.stderr()).toBe("");
 });
 
@@ -64,6 +87,14 @@ test("cwd and explicit resolution use packed external ESM exports", async () => 
     projectPath: external.consumer,
   });
   expect(explicit.data).toEqual(inspected.data);
+  const compact = await call(connection.client, "inspect_project", {
+    compact: true,
+  });
+  expect(compact.data).toEqual({
+    version: external.version,
+    capabilities: inspected.data.capabilities,
+    diagnostics: inspected.data.diagnostics,
+  });
 });
 
 test("packed validateRecipe returns structural, semantic and resource issues", async () => {
@@ -102,6 +133,83 @@ test("packed validateRecipe returns structural, semantic and resource issues", a
   ).toBe(true);
 });
 
+test("offline pages cover every install and reject invalid or reused cursors across searches", async () => {
+  const names: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await call(connection.client, "search_catalog", {
+      cursor,
+      limit: 7,
+    });
+    expect(page.error).toBe(false);
+    expect(page.data.total).toBe(registry.items.length);
+    expect(page.data.items.length).toBeLessThanOrEqual(7);
+    names.push(...page.data.items.map((item: { name: string }) => item.name));
+    expect(names.length).toBeLessThanOrEqual(registry.items.length);
+    cursor = page.data.nextCursor;
+    if (names.length === 7) {
+      for (const args of [
+        { cursor, query: "click" },
+        { cursor, role: "echo" },
+        { cursor: "broken" },
+      ]) {
+        const invalid = await call(connection.client, "search_catalog", args);
+        expect(invalid.error).toBe(true);
+        expect(invalid.response.structuredContent).toEqual(invalid.data);
+        expect(invalid.data.diagnostic).toMatchObject({
+          code: "invalid-cursor",
+          message: expect.any(String),
+          action: expect.any(String),
+        });
+      }
+    }
+  } while (cursor);
+  expect(cursor).toBeNull();
+  expect(names.length).toBeGreaterThan(10);
+  expect(names).toEqual(
+    registry.items
+      .map((item) => item.name)
+      .sort((a, b) => a.localeCompare(b, "en")),
+  );
+});
+
+test("facets and reasons describe a single matching export within an install", async () => {
+  const filters = {
+    category: "foley",
+    role: "echo",
+    domain: "solid",
+    material: "wood",
+    kind: "one-shot",
+    tags: ["sonar", "pulse"],
+    timbre: "warmth",
+  };
+  const found = await call(connection.client, "search_catalog", filters);
+  expect(found.response.structuredContent).toEqual(found.data);
+  expect(found.data.items).toMatchObject([
+    {
+      name: "echo-probe",
+      matchingExports: ["woodEcho"],
+      matchReasons: expect.arrayContaining([
+        "material=wood",
+        "role=echo",
+        "timbre=warmth",
+      ]),
+    },
+  ]);
+  for (const override of [
+    { material: "glass" },
+    { kind: "sustained" },
+    { tags: ["sonar", "toggle"] },
+    { ucs: { version: "fixture", catId: "TEST" } },
+  ]) {
+    const empty = await call(connection.client, "search_catalog", {
+      ...filters,
+      ...override,
+    });
+    expect(empty.data).toMatchObject({ items: [], total: 0, nextCursor: null });
+  }
+});
+
 test("offline search, metadata and compatibility need no GitHub access", async () => {
   const found = await call(connection.client, "search_catalog", {
     query: "soft completed action",
@@ -113,6 +221,18 @@ test("offline search, metadata and compatibility need no GitHub access", async (
   expect(item.data.sources).toBeUndefined();
   expect(item.data.installation.install).toContain(`#${found.data.revision}`);
   expect(item.data.files[0].sha256).toMatch(/^[a-f0-9]{64}$/);
+  const source = await call(connection.client, "get_catalog_item", {
+    name: "confirmation",
+    projectPath: resolve("."),
+    sourcePaths: [item.data.files[0].path],
+  });
+  expect(source.data.sources).toMatchObject([
+    {
+      origin: "local",
+      sha256: item.data.files[0].sha256,
+      content: expect.stringContaining("export const confirmation"),
+    },
+  ]);
   expect(
     (
       await call(connection.client, "check_compatibility", {
@@ -161,6 +281,8 @@ test("malformed requests and tool errors recover without corrupting stdio", asyn
   for (const [name, args] of [
     ["inspect_project", { projectPath: 42 }],
     ["search_catalog", { limit: -1 }],
+    ["search_catalog", { limit: 11 }],
+    ["search_catalog", { ucs: { catId: "TEST" } }],
     ["search_catalog", { unexpected: true }],
     ["get_catalog_item", { name: "../LICENSE" }],
     ["validate_recipe", {}],

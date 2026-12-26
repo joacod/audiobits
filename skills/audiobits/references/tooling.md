@@ -80,7 +80,7 @@ continue with public exports, installed metadata and the commands in [catalog](c
 | Tool                  | Use                                                             |
 | --------------------- | --------------------------------------------------------------- |
 | `inspect_project`     | Installed runtime version, schema, capabilities and diagnostics |
-| `search_catalog`      | Offline catalog discovery by query/category                     |
+| `search_catalog`      | Ranked offline discovery with facets and cursor pagination      |
 | `get_catalog_item`    | Item metadata, declared source manifest and install commands    |
 | `validate_recipe`     | JSON recipe validation with the installed runtime               |
 | `check_compatibility` | Catalog requirements compared with installed capabilities       |
@@ -100,6 +100,19 @@ recipe separately. For `validate_recipe` failures, use each issue's `code`,
 revalidate. Do not infer support from schema version alone or discard effect
 settings to make validation pass. The same checks work through installed public
 exports without MCP.
+
+For a quick check, pass `{"compact": true}` to `inspect_project` if supported.
+This keeps diagnostics and capabilities while omitting local paths and the
+schema document. For a tool error, read `diagnostic.code`, `message` and
+`action`. Check `validation.ok` and `compatible` separately on successful calls.
+
+Use `search_catalog` with `{"role":"toggle","material":"plastic","tags":["switch"]}`
+to find `tactile-click`. Combine `query` with `category` (registry or functional),
+`domain`, `kind`, `role`, `material`, `tags` (all required), `timbre` (an attribute
+rated at least 60 of 100) or `ucs` (both `version` and `catId`). Read
+`matchReasons` and `matchingExports` before requesting the parent item.
+Repeat the same search with `nextCursor` as `cursor` until null. The default
+and maximum page size is ten. Restart without a cursor if the revision changes.
 
 Catalog search and metadata are offline. Only explicit `sourcePaths` on
 `get_catalog_item` may fetch declared, size-limited, hash-verified public GitHub

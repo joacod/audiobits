@@ -13,6 +13,7 @@ import { expect, test } from "vitest";
 import ts from "typescript";
 import { validateRecipe, type Recipe } from "audiobits";
 import capabilities from "audiobits/capabilities.json";
+import { metadataContract } from "../tools/mcp/contracts";
 import registry from "../registry.json" with { type: "json" };
 import runtimePackage from "../packages/audiobits/package.json" with { type: "json" };
 import { compile } from "../packages/audiobits/src/compiler/plan";
@@ -136,6 +137,20 @@ test("registry covers every canonical recipe and sound-only experience", async (
     expect(item.description.length).toBeGreaterThan(0);
     expect(item.categories).toContain(item.meta.classification);
     expect(item.meta.schemaVersion).toBe(capabilities.schemaVersion);
+    const { brief, voices } = metadataContract.parse(item.meta);
+    expect(brief, item.name).toBeDefined();
+    if (voices) {
+      expect(new Set(voices.map((v) => v.exportName)).size).toBe(voices.length);
+      const entry = item.files.find((file) =>
+        file.path.endsWith("/" + item.name + "/recipe.ts"),
+      )!;
+      const exports = await import(resolve(entry.path));
+      for (const voice of voices) {
+        expect(exports[voice.exportName]?.kind, voice.exportName).toBe(
+          voice.kind,
+        );
+      }
+    }
     for (const [key, values] of Object.entries(
       item.meta.requiredCapabilities,
     )) {
