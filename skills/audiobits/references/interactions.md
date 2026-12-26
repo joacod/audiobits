@@ -51,6 +51,26 @@ smoothing for audio ramps. Keep pointer handling, frame scheduling, canvas and
 3D in application presentation code. Use the host's elapsed time for state updates;
 schedule audible onsets against the audio clock as described below.
 
+## Repeated events and hierarchy
+
+Match the [brief](sound-brief.md) to the event rate. For routine UI, start
+around 50–200 ms of effective sound and check against the actual motion.
+A gate can outlast a transient, and release or delay can outlast the gate.
+Keep hover quieter than a committed action. Leave warnings and finales room
+to stand out. Preserve mute, visual feedback and a silent path.
+
+For repeated contacts, compare fixed-seed replays with a reproducible sequence
+of different seeds. Try a narrow `random` range on one supported play-time
+value, such as texture gain from -34 to -32 dB in `tactile-click`. Keep the
+signature pitch or timing stable for learned cues. Map stronger hits to
+brightness as well as level where the recipe supports it. Listen for both
+mechanical repetition and excessive variation.
+
+Test the fastest realistic burst against other cues. Coalesce redundant
+events or add a host cooldown if tails mask the next action. Check that a
+low warning still reads with bass below 300 Hz reduced. Add a quiet upper
+partial or attack if needed, then listen on the intended device.
+
 ## Coordinated sound behavior
 
 For layered live sound with accents, consult [catalog](catalog.md). Install only

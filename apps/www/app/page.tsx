@@ -72,8 +72,8 @@ export default function Home() {
       <section className="landing-catalog" aria-labelledby="catalog-heading">
         <div className="landing-section-heading">
           <h2 id="catalog-heading">Find your frequency.</h2>
-          <Link href="/catalog">
-            Explore the full catalog <ArrowIcon />
+          <Link href="/experiences">
+            Explore all experiences <ArrowIcon />
           </Link>
         </div>
         <div className="landing-experiences">
@@ -207,7 +207,8 @@ export default function Home() {
           <Link href="/docs">
             Docs <ArrowIcon />
           </Link>
-          <Link href="/catalog">Catalog</Link>
+          <Link href="/experiences">Experiences</Link>
+          <Link href="/catalog">Sounds</Link>
           <a
             target="_blank"
             rel="noopener noreferrer"

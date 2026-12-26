@@ -241,7 +241,7 @@ test("reactive thruster keeps one voice through live updates and hide @site", as
     };
     Object.assign(globalThis, { sources, contexts });
   });
-  await page.goto("http://127.0.0.1:3100/catalog/reactive-thruster");
+  await page.goto("http://127.0.0.1:3100/experiences/reactive-thruster");
   expect(
     await page.evaluate(
       () =>

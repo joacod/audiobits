@@ -1,6 +1,6 @@
 ---
 name: audiobits
-description: Build procedural browser audio with AudioBits, from a simple confirmation sound to original recipes, sustained live controls, and application-driven sound controllers. Use for integrating AudioBits into an application, designing sounds, or adapting copy-owned catalog source.
+description: Build procedural browser audio with AudioBits, from a simple confirmation sound to original recipes, sustained live controls, and application-driven sound controllers. Use for integrating AudioBits into an application, translating a sound brief into layers and controls, or adapting copy-owned catalog source.
 ---
 
 # AudioBits
@@ -18,9 +18,10 @@ assume the website or this Skill matches that runtime version.
   or integrate a minimal valid recipe and wire activation, errors, Stop and
   disposal into the existing application. Avoid a catalog install or controller
   when a short local sound is sufficient.
-- **Original sound:** Also read [recipe design](references/recipe-design.md).
-  Establish the acoustic intent, choose supported layers and effects, design
-  meaningful controls, and validate JSON-only data before playback.
+- **Sound design** starts with the [four-layer brief](references/sound-brief.md).
+  Describe the role, cause, evolution and timbre. Keep the brief outside the
+  recipe. Search [catalog](references/catalog.md) by action and source, then
+  try existing controls before adapting or composing [layers](references/recipe-design.md).
 - **Sustained controls or interactive sound:** Read
   [interactions](references/interactions.md) and check
   [catalog](references/catalog.md) for a useful starting point. Find a relevant
@@ -65,7 +66,9 @@ on MCP setup. Installing this Skill does not register or start the server.
    ownership is explicitly transferred to the destination. Clean up
    listeners, frames, subscriptions and caller-owned native connections.
 5. Typecheck through public exports, validate recipes, and check relevant control
-   extrema and browser lifecycle behavior. Report the checks run and their results.
+   extrema and browser lifecycle behavior. Separate validation, offline signal,
+   browser behavior and human listening in the [evidence](references/tooling.md).
+   Say which checks remain open.
 
 Do not invent runtime APIs, unsupported primitives, or executable recipe strings.
 Compose supported features first. Add no recording, worklets, framework adapters,

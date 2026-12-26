@@ -10,121 +10,128 @@ import { SignalArtwork } from "./signal-artwork";
 import { ExperienceMark } from "../icons/experience-mark";
 import { PlayIcon } from "../icons/play-icon";
 import {
-  catalogEntries,
-  catalogGroups,
+  catalogEntriesByCategory,
+  type CatalogCategory,
   type CatalogEntry,
 } from "../lib/catalog";
 import { openCatalogLabel } from "./catalog-label";
 import { useCollectionSession } from "./collection-session";
 
-export function CatalogCards() {
-  const { ready, playing, error, play, stop, stopAll } = useCollectionSession();
+export function CatalogCards({ category }: { category: CatalogCategory }) {
+  return category === "experience" ? (
+    <Cards category="experience" />
+  ) : (
+    <SoundCards />
+  );
+}
+
+function SoundCards() {
+  const session = useCollectionSession();
+  return (
+    <div data-audio-session="catalog">
+      <Cards category="bundled" session={session} />
+    </div>
+  );
+}
+
+function Cards({
+  category,
+  session,
+}: {
+  category: CatalogCategory;
+  session?: ReturnType<typeof useCollectionSession>;
+}) {
   const [selected, setSelected] = useState<string>();
 
   return (
-    <div data-audio-session="catalog">
-      {catalogGroups.map((group) => (
-        <section
-          key={group.id}
-          className="catalog-section"
-          aria-labelledby={`catalog-${group.id}`}
-        >
-          <h2 id={`catalog-${group.id}`}>{group.title}</h2>
-          <div className="catalog-cards">
-            {catalogEntries
-              .filter((entry) => entry.category === group.category)
-              .map((entry, index) => {
-                const sustained =
-                  entry.category === "bundled" &&
-                  entry.playback === "sustained";
-                const status =
-                  playing[entry.slug as keyof typeof playing] ??
-                  (sustained ? "stopped" : "ready");
-                const running =
-                  sustained && (status === "starting" || status === "running");
-                const action = running ? "Stop" : sustained ? "Start" : "Play";
-                return (
-                  <article
-                    key={entry.slug}
-                    id={entry.slug}
-                    className="catalog-card"
-                    data-catalog-entry={entry.slug}
-                    data-family={entry.preview.family}
-                    data-category={entry.category}
-                    data-status={
-                      entry.category === "bundled" ? status : undefined
+    <div className="catalog-cards">
+      {catalogEntriesByCategory(category).map((entry, index) => {
+        const sustained =
+          entry.category === "bundled" && entry.playback === "sustained";
+        const status =
+          (entry.category === "bundled" && session
+            ? session.playing[entry.slug]
+            : undefined) ?? (sustained ? "stopped" : "ready");
+        const running =
+          sustained && (status === "starting" || status === "running");
+        const action = running ? "Stop" : sustained ? "Start" : "Play";
+        return (
+          <article
+            key={entry.slug}
+            id={entry.slug}
+            className="catalog-card"
+            data-catalog-entry={entry.slug}
+            data-family={entry.preview.family}
+            data-category={entry.category}
+            data-status={entry.category === "bundled" ? status : undefined}
+          >
+            <div className="catalog-card-preview" aria-hidden="true">
+              <SignalArtwork family={entry.preview.family} />
+              <div className="catalog-cover-glyph">
+                <CatalogPreview entry={entry} index={index} />
+              </div>
+              <span className="catalog-cover-type">
+                {entry.category === "experience"
+                  ? "Interactive"
+                  : entry.playback === "sustained"
+                    ? "Sustained"
+                    : "One shot"}
+              </span>
+            </div>
+            <div className="catalog-card-copy">
+              <h2>
+                <ExperienceLink
+                  href={entry.href}
+                  aria-label={openCatalogLabel(entry)}
+                >
+                  {entry.title}
+                </ExperienceLink>
+              </h2>
+              <p>{entry.description}</p>
+            </div>
+            <div className="catalog-card-actions">
+              <span aria-hidden="true">
+                {entry.category === "experience"
+                  ? "Open experience"
+                  : "Open sound"}{" "}
+                →
+              </span>
+              {entry.category === "bundled" && session && (
+                <Button
+                  className="play-action"
+                  disabled={!session.ready}
+                  aria-label={`${action} ${entry.title.toLowerCase()}`}
+                  onClick={() => {
+                    setSelected(entry.slug);
+                    if (running) session.stop(entry.slug);
+                    else {
+                      session.stopAll();
+                      void session.play(entry.slug);
                     }
-                  >
-                    <div className="catalog-card-preview" aria-hidden="true">
-                      <SignalArtwork family={entry.preview.family} />
-                      <div className="catalog-cover-glyph">
-                        <CatalogPreview entry={entry} index={index} />
-                      </div>
-                      <span className="catalog-cover-type">
-                        {entry.category === "experience"
-                          ? "Interactive"
-                          : entry.playback === "sustained"
-                            ? "Sustained"
-                            : "One shot"}
-                      </span>
-                    </div>
-                    <div className="catalog-card-copy">
-                      <h3>
-                        <ExperienceLink
-                          href={entry.href}
-                          aria-label={openCatalogLabel(entry)}
-                        >
-                          {entry.title}
-                        </ExperienceLink>
-                      </h3>
-                      <p>{entry.description}</p>
-                    </div>
-                    <div className="catalog-card-actions">
-                      <span aria-hidden="true">
-                        {entry.category === "experience"
-                          ? "Open experience"
-                          : "Open sound"}{" "}
-                        →
-                      </span>
-                      {entry.category === "bundled" && (
-                        <Button
-                          className="play-action"
-                          disabled={!ready}
-                          aria-label={`${action} ${entry.title.toLowerCase()}`}
-                          onClick={() => {
-                            setSelected(entry.slug);
-                            if (running) stop(entry.slug);
-                            else {
-                              stopAll();
-                              void play(entry.slug);
-                            }
-                          }}
-                        >
-                          {running ? null : <PlayIcon />}
-                          {action}
-                        </Button>
-                      )}
-                    </div>
-                    {entry.category === "bundled" && (
-                      <p
-                        className="sr-only"
-                        data-testid={`${entry.slug}-state`}
-                        aria-live="polite"
-                      >
-                        {entry.title}: {status}
-                      </p>
-                    )}
-                    {selected === entry.slug && error && (
-                      <p className="catalog-card-error" role="alert">
-                        {error}
-                      </p>
-                    )}
-                  </article>
-                );
-              })}
-          </div>
-        </section>
-      ))}
+                  }}
+                >
+                  {running ? null : <PlayIcon />}
+                  {action}
+                </Button>
+              )}
+            </div>
+            {entry.category === "bundled" && (
+              <p
+                className="sr-only"
+                data-testid={`${entry.slug}-state`}
+                aria-live="polite"
+              >
+                {entry.title}: {status}
+              </p>
+            )}
+            {selected === entry.slug && session?.error && (
+              <p className="catalog-card-error" role="alert">
+                {session.error}
+              </p>
+            )}
+          </article>
+        );
+      })}
     </div>
   );
 }

@@ -24,6 +24,7 @@ export function CatalogSoundBench({ slug }: { slug: SoundKind }) {
 function SoundSession({ slug }: { slug: SoundKind }) {
   const {
     ready,
+    previewRevision,
     recipes,
     controls,
     playing,
@@ -87,6 +88,8 @@ function SoundSession({ slug }: { slug: SoundKind }) {
       >
         <div className="catalog-stage-field">
           <OutputScope
+            key={previewRevision}
+            estimates
             engine={engine}
             active={status === "running" || status === "playing"}
             family={info.visualFamily}
@@ -207,6 +210,12 @@ function SoundSession({ slug }: { slug: SoundKind }) {
       </div>
       <RecipeTools
         kind={slug}
+        original={info.recipe}
+        source={{
+          parent: slug,
+          exportName: info.exportName,
+          original: info.recipe,
+        }}
         recipe={recipe}
         seed={variation ? (validSeed ? seedValue : null) : 42}
         controls={values}
@@ -214,8 +223,8 @@ function SoundSession({ slug }: { slug: SoundKind }) {
           resetControl(slug);
           changeSeed("42");
         }}
-        onApply={(kind, next) => {
-          applyRecipe(kind, next);
+        onApply={(next) => {
+          applyRecipe(slug, next);
           if (!hasAudibleVariation(next)) changeSeed("42");
         }}
       />

@@ -285,7 +285,11 @@ GitHub resolution remains an external integration check, separate from required
 PR coverage. The site browser tests verify displayed catalog source and UI
 interaction/lifecycle behavior.
 
-`/catalog` keeps one engine for the catalog sound rows. The output strip is a
+`/experiences` lists the interactive showcases. Open `/experiences/[slug]`
+to try one and inspect its controller usage. Legacy showcase links under
+`/catalog` redirect to the matching experience.
+
+`/catalog` keeps one engine for the sound previews. The output strip is a
 desktop row and a compact mobile dock. Install and usage actions precede the
 collapsed Recipe editor; Copy usage uses accepted recipe data, current parameters and
 seed. `/catalog/[slug]` uses that same session contract for one catalog sound. Each mounted workbench owns one engine and

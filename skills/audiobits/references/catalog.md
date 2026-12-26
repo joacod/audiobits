@@ -1,5 +1,18 @@
 # Discover and adapt owned source
 
+Start with the host's existing sounds. Search names, descriptions, tags and
+source for the role in the [brief](sound-brief.md), then try synonyms for
+the event and material. Compare playback kind, declared parameters and release behavior.
+Try the closest candidate unchanged, then adjust its controls with a fixed
+seed. Adapt owned source if a specific mismatch remains. Compose a new recipe
+when the cause or envelope needs a different mechanism.
+
+For example, compare `tactile-click` for contact with `confirmation` for
+success. For continuous propulsion, try `thruster` with live throttle before
+choosing a coordinated experience. Offline, inspect local files and any
+available reviewed registry manifest. With no suitable local source, follow
+[recipe design](recipe-design.md) using installed exports.
+
 The GitHub source registry distributes editable source, independently of the
 runtime package. It is available without a monorepo checkout or MCP. From the
 consumer's project, inspect available items and the relevant payload:

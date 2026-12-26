@@ -9,8 +9,11 @@ import {
   type ReactNode,
 } from "react";
 import { ExperienceLink } from "./experience-link";
-import { usePathname } from "next/navigation";
-import { catalogEntries, catalogGroups } from "../lib/catalog";
+import {
+  catalogEntriesByCategory,
+  catalogGroups,
+  type CatalogEntry,
+} from "../lib/catalog";
 
 const query = "(max-width: 760px)";
 
@@ -20,10 +23,15 @@ const subscribeNarrow = (onChange: () => void) => {
   return () => media.removeEventListener("change", onChange);
 };
 
-export function CatalogLayout({ children }: { children: ReactNode }) {
-  const pathname = usePathname() ?? "";
-  const detail = pathname !== "/catalog";
-  const routed = catalogEntries.find((entry) => entry.href === pathname)?.slug;
+export function CatalogLayout({
+  entry,
+  children,
+}: {
+  entry: CatalogEntry;
+  children: ReactNode;
+}) {
+  const group = catalogGroups[entry.category];
+  const menu = group.title + " menu";
   const menuId = useId();
   const narrow = useSyncExternalStore(
     subscribeNarrow,
@@ -77,15 +85,6 @@ export function CatalogLayout({ children }: { children: ReactNode }) {
     trigger.current?.focus();
   }
 
-  if (!detail) {
-    return (
-      <div className="catalog-index">
-        <h1>Catalog</h1>
-        {children}
-      </div>
-    );
-  }
-
   return (
     <div className="catalog-layout catalog-detail">
       <div className="catalog-toolbar">
@@ -98,13 +97,13 @@ export function CatalogLayout({ children }: { children: ReactNode }) {
           aria-haspopup="dialog"
           onClick={() => setOpen((value) => !value)}
         >
-          Catalog menu
+          {menu}
         </button>
         {dialog && (
           <button
             type="button"
             className="catalog-backdrop"
-            aria-label="Close catalog menu"
+            aria-label={`Close ${menu}`}
             onClick={closeMenu}
           />
         )}
@@ -115,35 +114,31 @@ export function CatalogLayout({ children }: { children: ReactNode }) {
           data-open={open ? "true" : undefined}
           role={dialog ? "dialog" : undefined}
           aria-modal={dialog ? true : undefined}
-          aria-label={dialog ? "Catalog menu" : undefined}
+          aria-label={dialog ? menu : undefined}
           inert={narrow && !open ? true : undefined}
         >
           <button type="button" className="catalog-close" onClick={closeMenu}>
             Close
           </button>
-          <nav aria-label="Catalog">
-            {catalogGroups.map((group) => (
-              <div key={group.id}>
-                <h2 id={`catalog-group-${group.id}`}>{group.title}</h2>
-                <ul aria-labelledby={`catalog-group-${group.id}`}>
-                  {catalogEntries
-                    .filter((entry) => entry.category === group.category)
-                    .map((entry) => (
-                      <li key={entry.slug}>
-                        <ExperienceLink
-                          href={entry.href}
-                          aria-current={
-                            routed === entry.slug ? "page" : undefined
-                          }
-                          onClick={() => setOpen(false)}
-                        >
-                          {entry.title}
-                        </ExperienceLink>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            ))}
+          <nav aria-label={group.title}>
+            <div>
+              <h2>{group.title}</h2>
+              <ul>
+                {catalogEntriesByCategory(entry.category).map((item) => (
+                  <li key={item.slug}>
+                    <ExperienceLink
+                      href={item.href}
+                      aria-current={
+                        entry.slug === item.slug ? "page" : undefined
+                      }
+                      onClick={() => setOpen(false)}
+                    >
+                      {item.title}
+                    </ExperienceLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </nav>
         </div>
       </div>

@@ -111,8 +111,8 @@ export function EchoVisionDetail() {
           scan. Enter or Space emits; arrows aim; Escape stops.
         </p>
         <p>
-          Powered by <Link href="/catalog/echo-probe">Echo Probe</Link>. The 3D
-          room supplies reflection data to its existing sound controller.
+          Powered by <Link href="/experiences/echo-probe">Echo Probe</Link>. The
+          3D room supplies reflection data to its existing sound controller.
         </p>
         {error ? <p role="alert">{error}</p> : null}
       </div>

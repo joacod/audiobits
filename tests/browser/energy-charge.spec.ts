@@ -47,7 +47,7 @@ test("holding grows charge on one voice, releases and tears down", async ({
     .toBe(true);
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Catalog", exact: true })
+    .getByRole("link", { name: "Experiences", exact: true })
     .click();
   await expect
     .poll(async () => (await probe(page)).contexts)
@@ -252,7 +252,7 @@ test("controller usage copying, clipboard denial, narrow touch and reduced motio
     touchPoints: [],
   });
   await expect(page.locator(".energy-state")).toHaveText("Charge: stopped");
-  await page.goto("http://127.0.0.1:3100/catalog");
+  await page.goto("http://127.0.0.1:3100/experiences");
   await expect(
     page.getByRole("link", { name: "Open energy charge", exact: true }),
   ).toBeVisible();

@@ -15,3 +15,6 @@ test-results/
 
 # Local website agent configuration
 apps/www/.codex/config.toml
+
+# Private sound candidates and reviews
+/.audiobits-local/

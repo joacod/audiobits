@@ -35,20 +35,25 @@ test("sound-only installation keeps complete showcase sources available", () => 
 });
 
 test("catalog index discovers every registry entry once and groups collections", () => {
-  expect(catalogGroups.map((group) => [group.category, group.title])).toEqual([
-    ["experience", "Interactive experiences"],
-    ["bundled", "Catalog sounds"],
+  expect(
+    Object.entries(catalogGroups).map(([category, group]) => [
+      category,
+      group.title,
+    ]),
+  ).toEqual([
+    ["experience", "Experiences"],
+    ["bundled", "Sounds"],
   ]);
   expect(catalogEntries.map((entry) => entry.category)).toEqual(
-    catalogGroups.flatMap((group) => [
+    Object.keys(catalogGroups).flatMap((category) => [
       ...registry.items
         .filter(
           (item) =>
             item.meta.classification ===
-            (group.category === "bundled" ? "recipe" : "experience"),
+            (category === "bundled" ? "recipe" : "experience"),
         )
-        .map(() => group.category),
-      ...(group.category === "experience" ? ["experience"] : []),
+        .map(() => category),
+      ...(category === "experience" ? ["experience"] : []),
     ]),
   );
   expect(catalogEntries.map((entry) => entry.slug)).toEqual([
@@ -91,12 +96,14 @@ test("catalog entries derive links and playback from website metadata", () => {
   const charge = catalogEntries.find(
     (entry) => entry.slug === "energy-charge",
   )!;
-  expect(energyChargeExperience.href).toBe("/catalog/energy-charge");
-  expect(reactiveThrusterExperience.href).toBe("/catalog/reactive-thruster");
+  expect(energyChargeExperience.href).toBe("/experiences/energy-charge");
+  expect(reactiveThrusterExperience.href).toBe(
+    "/experiences/reactive-thruster",
+  );
   expect(charge).toMatchObject({
     title: energyChargeExperience.title,
     description: energyChargeExperience.description,
-    href: "/catalog/energy-charge",
+    href: "/experiences/energy-charge",
     controls: energyChargeExperience.controls,
     source: { files: energyChargeExperience.sourceFiles },
     preview: { family: "charge" },
@@ -104,14 +111,14 @@ test("catalog entries derive links and playback from website metadata", () => {
   expect(reactive).toMatchObject({
     title: reactiveThrusterExperience.title,
     description: reactiveThrusterExperience.description,
-    href: "/catalog/reactive-thruster",
+    href: "/experiences/reactive-thruster",
     controls: reactiveThrusterExperience.controls,
     source: { files: reactiveThrusterExperience.sourceFiles },
     preview: { family: "thruster" },
   });
   expect(lightsaber).toMatchObject({
     title: "Lightsaber",
-    href: "/catalog/lightsaber",
+    href: "/experiences/lightsaber",
     preview: { family: "blade" },
     source: { files: lightsaberExperience.sourceFiles },
   });
@@ -149,7 +156,7 @@ test("catalog entries derive links and playback from website metadata", () => {
   });
   expect(experienceThruster).toMatchObject({
     category: "experience",
-    href: "/catalog/reactive-thruster",
+    href: "/experiences/reactive-thruster",
   });
 });
 
@@ -207,4 +214,27 @@ test("Echo Vision installs the existing Echo Probe sound source", () => {
   expect(registry.items.some((item) => item.name === "echo-vision")).toBe(
     false,
   );
+});
+
+test("the audition queue has one validated definition per source with its installed export", async () => {
+  const { publicSounds } = await import("./public-sounds");
+  const { sourceExample, parametersFor } = await import("./gallery");
+  const { recipeHash } = await import("../../../scripts/staging");
+  expect(new Set(publicSounds.map((item) => item.id)).size).toBe(44);
+  expect(
+    new Set(publicSounds.map((item) => recipeHash(item.recipe))).size,
+  ).toBe(publicSounds.length);
+  for (const { source, recipe } of publicSounds) {
+    const item = registry.items.find((item) => item.name === source.parent)!;
+    const file = item.files.find((f) =>
+      f.path.endsWith("/" + source.parent + "/recipe.ts"),
+    )!;
+    const exportsByName = await import("../../../" + file.path);
+    expect(exportsByName[source.exportName]).toEqual(recipe);
+    const usage = sourceExample(source, parametersFor(recipe), 17, recipe);
+    expect(usage).toContain(
+      `import { ${source.exportName} } from "./${file.target.slice(6, -3)}"`,
+    );
+    expect(usage).toContain(`audio.sound(${source.exportName})`);
+  }
 });

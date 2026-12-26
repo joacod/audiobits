@@ -83,7 +83,17 @@ export function DocsSidebarFooter() {
         })}
       >
         <CatalogIcon className="shrink-0 text-fd-muted-foreground" />
-        Catalog
+        Sounds
+      </Link>
+      <Link
+        href="/experiences"
+        className={buttonVariants({
+          variant: "ghost",
+          size: "sm",
+          className: "col-span-2",
+        })}
+      >
+        Experiences
       </Link>
     </nav>
   );

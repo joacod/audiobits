@@ -39,6 +39,26 @@ cannot establish that a sound is convincing, cinematic or enjoyable. Report
 what was measured, what was heard and what remains unverified. A simple cue
 does not need a comparison harness or a formal sound-design report.
 
+## Report evidence
+
+Compare the result with the [brief](sound-brief.md). Record the definition,
+runtime, seed, control values, gain and overlap for a reproducible comparison.
+Keep the following claims separate and mark missing checks as unverified.
+
+- **Validation** covers installed imports, supported fields, JSON round trips
+  and bounds. Try joint extremes where controls interact.
+- **Offline signal** requires a render. Give renderer, version, sample rate,
+  window including tails and measured results. A live mono analyser can miss
+  transients or channel peaks. Label its readings as estimates.
+- **Browser behavior** covers the actual activation, update, cancellation,
+  Stop and disposal path. Report browser and any simulated conditions.
+- **Human listening** records who listened, playback setup, matched levels,
+  repetition rate and observed tradeoffs. Leave preference open until heard.
+
+In the AudioBits checkout, `pnpm test:consumers` verifies installed catalog
+and Skill examples against the packed runtime. `pnpm test:package` checks
+the package artifact. External projects use their own checks.
+
 ## Optional AudioBits MCP
 
 The single official Skill includes `scripts/mcp.mjs`, a self-contained local

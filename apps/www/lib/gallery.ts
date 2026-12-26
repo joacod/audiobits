@@ -260,13 +260,42 @@ export function hasAudibleVariation(recipe: Recipe): boolean {
   return varies(recipe);
 }
 
+export type SoundSource = {
+  parent: string;
+  exportName: string;
+  original: Recipe;
+};
+
 export function quickExample(
   kind: SoundKind,
   controls: Readonly<Record<string, number>>,
   seed: number,
   recipe: Recipe = sounds[kind],
 ) {
-  const original = JSON.stringify(recipe) === JSON.stringify(sounds[kind]);
+  return sourceExample(
+    {
+      parent: kind,
+      exportName: demos[kind].exportName,
+      original: sounds[kind],
+    },
+    controls,
+    seed,
+    recipe,
+  );
+}
+
+export function sourceExample(
+  source: SoundSource,
+  controls: Readonly<Record<string, number>>,
+  seed: number,
+  recipe: Recipe,
+  includeSeed = hasAudibleVariation(recipe),
+) {
+  const original = JSON.stringify(recipe) === JSON.stringify(source.original);
+  const file = registryItem(source.parent).files.find((file) =>
+    file.path.endsWith("/" + source.parent + "/recipe.ts"),
+  )!;
+
   const sustained = recipe.kind === "sustained";
   const live = Object.entries(recipe.parameters ?? {}).filter(
     ([, p]) => p.mode === "live",
@@ -275,18 +304,18 @@ export function quickExample(
     ...(Object.keys(controls).length
       ? [`parameters: ${JSON.stringify(controls)}`]
       : []),
-    ...(hasAudibleVariation(recipe) ? [`seed: ${seed}`] : []),
+    ...(includeSeed ? [`seed: ${seed}`] : []),
   ].join(", ");
   return `import { createAudio${original ? "" : ", defineSound"} } from "audiobits";
 ${
   original
-    ? `import { ${demos[kind].exportName} } from "./${registryItem(kind).files[0].target.slice("~/src/".length).replace(/\.ts$/, "")}";`
+    ? `import { ${source.exportName} } from "./${file.target.slice("~/src/".length).replace(/\.ts$/, "")}";`
     : `
 const recipe = defineSound(${JSON.stringify(recipe, null, 2)});`
 }
 
 const audio = createAudio();
-const sound = audio.sound(${original ? demos[kind].exportName : "recipe"});
+const sound = audio.sound(${original ? source.exportName : "recipe"});
 let request = 0;
 ${sustained ? "let voice: ReturnType<typeof sound.play> | undefined;\n" : ""}
 // Use in src/integration.ts. Call play() from a user gesture; handle errors.

@@ -42,9 +42,15 @@ test("representative public pages expose content and metadata without JavaScript
     },
     {
       path: "/catalog",
-      title: "AudioBits | Catalog",
+      title: "AudioBits | Sounds",
       description:
-        "Browse interactive experiences and catalog sounds. Play a recipe, then open its workbench or the full example.",
+        "Preview individual sounds, adjust their parameters and copy the recipes into your project.",
+    },
+    {
+      path: "/experiences",
+      title: "AudioBits | Experiences",
+      description:
+        "Play interactive audio experiences and install their sound controllers in your project.",
     },
     ...catalogEntriesByCategory("experience").map((entry) => ({
       path: entry.href,
@@ -64,8 +70,9 @@ test("representative public pages expose content and metadata without JavaScript
     [
       "/",
       "/catalog",
+      "/experiences",
       "/catalog/confirmation",
-      "/catalog/lightsaber",
+      "/experiences/lightsaber",
       "/docs",
     ].includes(route.path),
   )) {
@@ -122,14 +129,17 @@ test("representative public pages expose content and metadata without JavaScript
       ).toBeAttached();
     }
     if (!route.path.startsWith("/docs")) {
-      if (route.path === "/catalog") {
+      if (route.path === "/catalog" || route.path === "/experiences") {
         await expect(
           page.getByRole("link", {
             name: "Catalog and installation guide",
             exact: true,
           }),
         ).toHaveAttribute("href", "/docs/catalog");
-      } else if (route.path.startsWith("/catalog/")) {
+      } else if (
+        route.path.startsWith("/catalog/") ||
+        route.path.startsWith("/experiences/")
+      ) {
         const entry = catalogEntries.find(
           (entry) => entry.href === route.path,
         )!;
@@ -166,12 +176,13 @@ test("representative public pages expose content and metadata without JavaScript
       }
       await expect(page.locator('a[href="/docs"]').first()).toBeAttached();
     }
-    expect(
-      await page.locator('a[href^="/sounds"], a[href^="/experiences"]').count(),
-      route.path,
-    ).toBe(0);
-    if (route.path === "/catalog") {
-      for (const entry of catalogEntries) {
+    expect(await page.locator('a[href^="/sounds"]').count(), route.path).toBe(
+      0,
+    );
+    if (route.path === "/catalog" || route.path === "/experiences") {
+      for (const entry of catalogEntriesByCategory(
+        route.path === "/catalog" ? "bundled" : "experience",
+      )) {
         await expect(
           page.locator(`a[href="${entry.href}"]`).first(),
         ).toBeAttached();
@@ -239,6 +250,8 @@ test("crawl files cover exactly the public pages and invalid routes stay 404", a
   const paths = [
     "/",
     "/catalog",
+    "/catalog/browse",
+    "/experiences",
     ...catalogEntries.map((entry) => entry.href),
     ...docs.map((doc) => doc.path),
   ];
@@ -255,12 +268,21 @@ test("crawl files cover exactly the public pages and invalid routes stay 404", a
     });
     expect(response.status(), url!).toBe(200);
   }
+  for (const entry of catalogEntriesByCategory("experience")) {
+    const legacy = await request.get(
+      `${home}/catalog/${entry.slug}?view=detail`,
+      { maxRedirects: 0 },
+    );
+    expect(legacy.status(), entry.slug).toBe(308);
+    expect(new URL(legacy.headers().location, home).href).toBe(
+      `${home}${entry.href}?view=detail`,
+    );
+  }
   for (const path of [
     "/sounds",
     ...catalogEntries.map((entry) => `/sounds/${entry.slug}`),
     "/sounds/not-a-sound",
-    "/experiences/energy-charge",
-    "/experiences/reactive-thruster",
+    "/experiences/confirmation",
     "/catalog/not-a-sound",
     "/experiences/not-a-page",
     "/docs/not-a-page",

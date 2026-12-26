@@ -127,7 +127,7 @@ test("held pointer ignition, swept target hits, release retraction and teardown"
   await expect(pad).toHaveAttribute("data-state", "running");
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Catalog", exact: true })
+    .getByRole("link", { name: "Experiences", exact: true })
     .evaluate((link: HTMLAnchorElement) => link.click());
   await page.mouse.up();
   await expect
@@ -735,7 +735,7 @@ test("3D blade graphics release on navigation and remain static at rest", async 
   ).toBe(restingDraws);
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Catalog", exact: true })
+    .getByRole("link", { name: "Experiences", exact: true })
     .click();
   await expect.poll(() => bladeResourceCount(page)).toBe(0);
   await expect
@@ -848,7 +848,7 @@ test("lost pointerup still retracts a captured blade and disposes on navigation"
     .toBe(true);
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Catalog", exact: true })
+    .getByRole("link", { name: "Experiences", exact: true })
     .click();
   await expect
     .poll(async () => (await probe(page)).contexts)

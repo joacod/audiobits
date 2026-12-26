@@ -102,7 +102,7 @@ export const experienceSourcePurpose = {
 // Website metadata is separate from acoustic recipe data and catalog recipes.
 export const reactiveThrusterExperience = {
   title: registryItem("reactive-thruster").title,
-  href: "/catalog/reactive-thruster",
+  href: "/experiences/reactive-thruster",
   description: registryItem("reactive-thruster").description,
   controls: ["Pointer velocity", "Throttle", "Impact"],
   sourceFiles: experienceDemoSourceFiles("reactive-thruster").map(
@@ -112,7 +112,7 @@ export const reactiveThrusterExperience = {
 
 export const energyChargeExperience = {
   title: registryItem("energy-charge").title,
-  href: "/catalog/energy-charge",
+  href: "/experiences/energy-charge",
   description: registryItem("energy-charge").description,
   controls: ["Hold to charge", "Progress"],
   sourceFiles: experienceDemoSourceFiles("energy-charge").map(
@@ -122,7 +122,7 @@ export const energyChargeExperience = {
 
 export const lightsaberExperience = {
   title: registryItem("lightsaber").title,
-  href: "/catalog/lightsaber",
+  href: "/experiences/lightsaber",
   description: registryItem("lightsaber").description,
   controls: ["Ignite", "Motion", "Strike", "Retract"],
   sourceFiles: experienceDemoSourceFiles("lightsaber").map((file) => file.name),
@@ -140,7 +140,7 @@ export function experienceDemoSourceFiles(
 
 export const riftExperience = {
   title: registryItem("the-rift").title,
-  href: "/catalog/the-rift",
+  href: "/experiences/the-rift",
   description: registryItem("the-rift").description,
   controls: ["Tear open", "Aperture", "Tension", "Instability", "Seal"],
   sourceFiles: experienceDemoSourceFiles("the-rift").map((file) => file.name),
@@ -148,7 +148,7 @@ export const riftExperience = {
 
 export const riffReactorExperience = {
   title: registryItem("riff-reactor").title,
-  href: "/catalog/riff-reactor",
+  href: "/experiences/riff-reactor",
   description: registryItem("riff-reactor").description,
   controls: ["Track", "Play", "Three lanes", "Streak", "Intensity", "Stop"],
   sourceFiles: experienceDemoSourceFiles("riff-reactor").map(
@@ -158,7 +158,7 @@ export const riffReactorExperience = {
 
 export const echoProbeExperience = {
   title: registryItem("echo-probe").title,
-  href: "/catalog/echo-probe",
+  href: "/experiences/echo-probe",
   description: registryItem("echo-probe").description,
   controls: ["Emit", "Distance", "Direction", "Surface"],
   sourceFiles: experienceDemoSourceFiles("echo-probe").map((file) => file.name),
@@ -166,7 +166,7 @@ export const echoProbeExperience = {
 
 export const grooveMixerExperience = {
   title: registryItem("groove-mixer").title,
-  href: "/catalog/groove-mixer",
+  href: "/experiences/groove-mixer",
   description: registryItem("groove-mixer").description,
   controls: ["Groove", "Drums", "Bass", "Master", "Mute"],
   sourceFiles: experienceDemoSourceFiles("groove-mixer").map(

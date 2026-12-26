@@ -32,6 +32,40 @@
           "noiseColors": [],
           "mappingScales": [],
           "automationCurves": ["exponential"]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "ui",
+            "roles": ["confirm", "success"],
+            "tags": ["save", "chime", "soft"]
+          },
+          "source": {
+            "domain": "electronic/musical",
+            "material": "sine",
+            "excitation": "pulse",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-decay-closed",
+            "onset": "gentle ping",
+            "continuant": "pitch rises under a higher tone",
+            "termination": "short fade",
+            "noteToNoise": 0
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 60,
+            "warmth": 65,
+            "hardness": 15,
+            "depth": 15,
+            "roughness": 0,
+            "sharpness": 25,
+            "boominess": 0,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -72,6 +106,40 @@
           "noiseColors": ["white"],
           "mappingScales": ["exponential", "linear"],
           "automationCurves": ["exponential"]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "foley",
+            "roles": ["collision", "hit"],
+            "tags": ["thud", "weight", "punch"]
+          },
+          "source": {
+            "domain": "solid",
+            "material": "unknown",
+            "excitation": "impact",
+            "size": "medium",
+            "mass": "heavy",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-decay-closed",
+            "onset": "filtered crack",
+            "continuant": "body drops in pitch",
+            "termination": "low thump dies away",
+            "noteToNoise": 45
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 40,
+            "warmth": 50,
+            "hardness": 85,
+            "depth": 85,
+            "roughness": 35,
+            "sharpness": 60,
+            "boominess": 80,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -117,6 +185,40 @@
           "noiseColors": ["white"],
           "mappingScales": ["exponential", "linear"],
           "automationCurves": []
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "mechanical",
+            "roles": ["propulsion"],
+            "tags": ["engine", "motor", "throttle"]
+          },
+          "source": {
+            "domain": "aerodynamic",
+            "material": "air",
+            "excitation": "exhaust",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "graduated-continuant",
+            "onset": "motor engages",
+            "continuant": "airflow follows throttle",
+            "termination": "motor and exhaust release",
+            "noteToNoise": 65
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 45,
+            "warmth": 45,
+            "hardness": 25,
+            "depth": 70,
+            "roughness": 65,
+            "sharpness": 20,
+            "boominess": 65,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -157,6 +259,40 @@
           "noiseColors": ["white"],
           "mappingScales": ["exponential", "linear"],
           "automationCurves": ["exponential"]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "ui",
+            "roles": ["press", "toggle"],
+            "tags": ["switch", "button", "dry"]
+          },
+          "source": {
+            "domain": "solid",
+            "material": "plastic",
+            "excitation": "impact",
+            "size": "small",
+            "mass": "light",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-impulse",
+            "onset": "rounded contact",
+            "continuant": "brief pitch drop with noise",
+            "termination": "quick damping",
+            "noteToNoise": 40
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 35,
+            "warmth": 55,
+            "hardness": 65,
+            "depth": 20,
+            "roughness": 15,
+            "sharpness": 35,
+            "boominess": 5,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -197,6 +333,40 @@
           "noiseColors": [],
           "mappingScales": [],
           "automationCurves": ["exponential"]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "ui",
+            "roles": ["reject", "error"],
+            "tags": ["disabled", "unavailable", "soft"]
+          },
+          "source": {
+            "domain": "electronic/musical",
+            "material": "tone",
+            "excitation": "pulse",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-decay-closed",
+            "onset": "muted answer",
+            "continuant": "two falling tones",
+            "termination": "soft cutoff",
+            "noteToNoise": 0
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 25,
+            "warmth": 75,
+            "hardness": 10,
+            "depth": 30,
+            "roughness": 5,
+            "sharpness": 10,
+            "boominess": 0,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -237,6 +407,40 @@
           "noiseColors": [],
           "mappingScales": ["exponential", "linear"],
           "automationCurves": []
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "ui",
+            "roles": ["notification", "alert"],
+            "tags": ["chime", "bright", "ring"]
+          },
+          "source": {
+            "domain": "solid",
+            "material": "glass",
+            "excitation": "strike",
+            "size": "small",
+            "mass": "light",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-decay-open",
+            "onset": "rim tick",
+            "continuant": "four partials decay at different rates",
+            "termination": "upper glint fades",
+            "noteToNoise": 5
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 95,
+            "warmth": 15,
+            "hardness": 65,
+            "depth": 10,
+            "roughness": 10,
+            "sharpness": 75,
+            "boominess": 0,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -277,6 +481,40 @@
           "noiseColors": ["white"],
           "mappingScales": ["exponential", "linear"],
           "automationCurves": ["exponential"]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "motion",
+            "roles": ["transition", "pass"],
+            "tags": ["swipe", "wind", "sweep"]
+          },
+          "source": {
+            "domain": "aerodynamic",
+            "material": "air",
+            "excitation": "airflow",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "graduated-continuant",
+            "onset": "air gathers",
+            "continuant": "noise brightens at the pass",
+            "termination": "low wash recedes",
+            "noteToNoise": 100
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 65,
+            "warmth": 30,
+            "hardness": 5,
+            "depth": 45,
+            "roughness": 40,
+            "sharpness": 30,
+            "boominess": 15,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -317,6 +555,40 @@
           "noiseColors": [],
           "mappingScales": ["linear"],
           "automationCurves": ["exponential"]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "gameplay",
+            "roles": ["reward", "pickup"],
+            "tags": ["bonus", "level", "rise"]
+          },
+          "source": {
+            "domain": "electronic/musical",
+            "material": "tone",
+            "excitation": "pulse",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-decay-closed",
+            "onset": "triangle lifts",
+            "continuant": "sine halo follows",
+            "termination": "energy fades at the top",
+            "noteToNoise": 5
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 80,
+            "warmth": 35,
+            "hardness": 30,
+            "depth": 25,
+            "roughness": 10,
+            "sharpness": 45,
+            "boominess": 5,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -371,6 +643,40 @@
           "noiseColors": [],
           "mappingScales": ["exponential", "linear"],
           "automationCurves": ["exponential"]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "instrument",
+            "roles": ["lead", "melody"],
+            "tags": ["synth", "bend", "scoop"]
+          },
+          "source": {
+            "domain": "electronic/musical",
+            "material": "synth",
+            "excitation": "oscillation",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "graduated-continuant",
+            "onset": "short scoop",
+            "continuant": "held pitch with variable brightness",
+            "termination": "note release",
+            "noteToNoise": 5
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 80,
+            "warmth": 40,
+            "hardness": 35,
+            "depth": 35,
+            "roughness": 35,
+            "sharpness": 55,
+            "boominess": 5,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -432,6 +738,40 @@
           "automationCurves": ["exponential"],
           "effects": ["filter"],
           "runtime": ["gesture-start", "seeded-replay", "dispose"]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "instrument",
+            "roles": ["rhythm", "chord"],
+            "tags": ["strum", "muted", "pick"]
+          },
+          "source": {
+            "domain": "solid",
+            "material": "string",
+            "excitation": "pluck",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-decay-closed",
+            "onset": "pick contact",
+            "continuant": "string and body resonate",
+            "termination": "short damping",
+            "noteToNoise": 25
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 65,
+            "warmth": 55,
+            "hardness": 65,
+            "depth": 45,
+            "roughness": 40,
+            "sharpness": 60,
+            "boominess": 10,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -500,6 +840,40 @@
             "oscillator-detune",
             "scheduled-release"
           ]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "instrument",
+            "roles": ["lead", "melody"],
+            "tags": ["electric", "string", "bend"]
+          },
+          "source": {
+            "domain": "solid",
+            "material": "string",
+            "excitation": "pluck",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-decay-open",
+            "onset": "pick catches",
+            "continuant": "amplified harmonics sustain and bend",
+            "termination": "note release",
+            "noteToNoise": 20
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 80,
+            "warmth": 35,
+            "hardness": 65,
+            "depth": 40,
+            "roughness": 60,
+            "sharpness": 65,
+            "boominess": 5,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -561,6 +935,40 @@
           "automationCurves": ["exponential"],
           "effects": ["filter"],
           "runtime": ["gesture-start", "seeded-replay", "dispose"]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "instrument",
+            "roles": ["bass", "rhythm"],
+            "tags": ["pluck", "low", "rounded"]
+          },
+          "source": {
+            "domain": "solid",
+            "material": "string",
+            "excitation": "pluck",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-decay-closed",
+            "onset": "finger contact",
+            "continuant": "upper harmonics fall over a low fundamental",
+            "termination": "string damps",
+            "noteToNoise": 15
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 25,
+            "warmth": 85,
+            "hardness": 35,
+            "depth": 90,
+            "roughness": 25,
+            "sharpness": 20,
+            "boominess": 65,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -622,7 +1030,128 @@
           "automationCurves": ["exponential"],
           "effects": ["filter"],
           "runtime": ["gesture-start", "seeded-replay", "dispose"]
-        }
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "instrument",
+            "roles": ["percussion", "beat"],
+            "tags": ["rock", "groove", "strike"]
+          },
+          "source": {
+            "domain": "solid",
+            "material": "mixed",
+            "excitation": "strike",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "attack-decay-closed",
+            "onset": "stick or beater contact",
+            "continuant": "shell or cymbal rings",
+            "termination": "individual hits decay",
+            "noteToNoise": 65
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 65,
+            "warmth": 45,
+            "hardness": 80,
+            "depth": 65,
+            "roughness": 65,
+            "sharpness": 75,
+            "boominess": 55,
+            "wetness": 0
+          }
+        },
+        "voices": [
+          {
+            "exportName": "rockKick",
+            "kind": "one-shot",
+            "role": "kick",
+            "material": "membrane",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 25,
+              "warmth": 60,
+              "hardness": 75,
+              "depth": 95,
+              "roughness": 35,
+              "sharpness": 40,
+              "boominess": 90,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "rockSnare",
+            "kind": "one-shot",
+            "role": "snare",
+            "material": "membrane",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 65,
+              "warmth": 35,
+              "hardness": 85,
+              "depth": 45,
+              "roughness": 80,
+              "sharpness": 80,
+              "boominess": 25,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "rockHat",
+            "kind": "one-shot",
+            "role": "closed-hat",
+            "material": "metal",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 90,
+              "warmth": 5,
+              "hardness": 80,
+              "depth": 5,
+              "roughness": 70,
+              "sharpness": 95,
+              "boominess": 0,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "rockOpenHat",
+            "kind": "one-shot",
+            "role": "open-hat",
+            "material": "metal",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 85,
+              "warmth": 10,
+              "hardness": 65,
+              "depth": 10,
+              "roughness": 80,
+              "sharpness": 80,
+              "boominess": 0,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "rockCrash",
+            "kind": "one-shot",
+            "role": "crash",
+            "material": "metal",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 95,
+              "warmth": 15,
+              "hardness": 80,
+              "depth": 15,
+              "roughness": 85,
+              "sharpness": 85,
+              "boominess": 5,
+              "wetness": 0
+            }
+          }
+        ]
       },
       "files": [
         {
@@ -674,6 +1203,40 @@
           "noiseColors": ["white"],
           "mappingScales": ["exponential", "linear"],
           "automationCurves": []
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "gameplay",
+            "roles": ["charge", "progress"],
+            "tags": ["hold", "build", "shimmer"]
+          },
+          "source": {
+            "domain": "electronic/musical",
+            "material": "energy",
+            "excitation": "oscillation",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "graduated-continuant",
+            "onset": "core emerges",
+            "continuant": "field brightens with progress",
+            "termination": "release dissipates",
+            "noteToNoise": 25
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 75,
+            "warmth": 30,
+            "hardness": 25,
+            "depth": 55,
+            "roughness": 35,
+            "sharpness": 40,
+            "boominess": 20,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -731,6 +1294,40 @@
           "noiseColors": ["white"],
           "mappingScales": ["exponential", "linear"],
           "automationCurves": []
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "mechanical",
+            "roles": ["propulsion", "acceleration"],
+            "tags": ["engine", "coast", "turbine"]
+          },
+          "source": {
+            "domain": "aerodynamic",
+            "material": "air",
+            "excitation": "exhaust",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "graduated-continuant",
+            "onset": "turbine engages",
+            "continuant": "motor and turbulent air track motion",
+            "termination": "coast into release",
+            "noteToNoise": 60
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 55,
+            "warmth": 45,
+            "hardness": 40,
+            "depth": 75,
+            "roughness": 75,
+            "sharpness": 40,
+            "boominess": 65,
+            "wetness": 0
+          }
         }
       },
       "files": [
@@ -788,7 +1385,128 @@
           "noiseColors": ["white"],
           "mappingScales": ["exponential", "linear"],
           "automationCurves": ["exponential"]
-        }
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "mechanical",
+            "roles": ["weapon"],
+            "tags": ["buzz", "plasma", "combat"]
+          },
+          "source": {
+            "domain": "electronic/musical",
+            "material": "plasma",
+            "excitation": "discharge",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "graduated-continuant",
+            "onset": "ignition arc",
+            "continuant": "beating hum follows motion and strikes",
+            "termination": "field retracts",
+            "noteToNoise": 50
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 65,
+            "warmth": 25,
+            "hardness": 65,
+            "depth": 65,
+            "roughness": 85,
+            "sharpness": 65,
+            "boominess": 45,
+            "wetness": 0
+          }
+        },
+        "voices": [
+          {
+            "exportName": "lightsaber",
+            "kind": "sustained",
+            "role": "hum",
+            "material": "plasma",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 45,
+              "warmth": 40,
+              "hardness": 20,
+              "depth": 75,
+              "roughness": 80,
+              "sharpness": 25,
+              "boominess": 45,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "bladeIgnition",
+            "kind": "one-shot",
+            "role": "ignite",
+            "material": "plasma",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 80,
+              "warmth": 20,
+              "hardness": 70,
+              "depth": 60,
+              "roughness": 85,
+              "sharpness": 75,
+              "boominess": 40,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "bladeSwing",
+            "kind": "one-shot",
+            "role": "swing",
+            "material": "plasma",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 60,
+              "warmth": 30,
+              "hardness": 35,
+              "depth": 45,
+              "roughness": 65,
+              "sharpness": 55,
+              "boominess": 20,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "bladeClash",
+            "kind": "one-shot",
+            "role": "collision",
+            "material": "plasma",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 90,
+              "warmth": 15,
+              "hardness": 95,
+              "depth": 70,
+              "roughness": 95,
+              "sharpness": 95,
+              "boominess": 70,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "bladeRetraction",
+            "kind": "one-shot",
+            "role": "retract",
+            "material": "plasma",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 40,
+              "warmth": 45,
+              "hardness": 40,
+              "depth": 75,
+              "roughness": 70,
+              "sharpness": 35,
+              "boominess": 45,
+              "wetness": 0
+            }
+          }
+        ]
       },
       "files": [
         {
@@ -845,7 +1563,162 @@
             "suspend",
             "dispose"
           ]
-        }
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "foley",
+            "roles": ["probe", "reflection"],
+            "tags": ["sonar", "distance", "pulse"]
+          },
+          "source": {
+            "domain": "solid",
+            "material": "ceramic",
+            "excitation": "strike",
+            "size": "small",
+            "mass": "light",
+            "space": "reflective"
+          },
+          "morphology": {
+            "archetype": "attack-decay-open",
+            "onset": "struck pulse",
+            "continuant": "surface tones return after travel",
+            "termination": "scattered echoes fade",
+            "noteToNoise": 30
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 60,
+            "warmth": 45,
+            "hardness": 70,
+            "depth": 40,
+            "roughness": 25,
+            "sharpness": 60,
+            "boominess": 10,
+            "wetness": 85
+          }
+        },
+        "voices": [
+          {
+            "exportName": "echoProbe",
+            "kind": "one-shot",
+            "role": "pulse",
+            "material": "ceramic",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 60,
+              "warmth": 45,
+              "hardness": 70,
+              "depth": 35,
+              "roughness": 20,
+              "sharpness": 60,
+              "boominess": 5,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "woodReturn",
+            "kind": "one-shot",
+            "role": "return",
+            "material": "wood",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 30,
+              "warmth": 80,
+              "hardness": 65,
+              "depth": 60,
+              "roughness": 30,
+              "sharpness": 35,
+              "boominess": 20,
+              "wetness": 15
+            }
+          },
+          {
+            "exportName": "woodEcho",
+            "kind": "one-shot",
+            "role": "echo",
+            "material": "wood",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 25,
+              "warmth": 75,
+              "hardness": 45,
+              "depth": 60,
+              "roughness": 25,
+              "sharpness": 25,
+              "boominess": 15,
+              "wetness": 65
+            }
+          },
+          {
+            "exportName": "glassReturn",
+            "kind": "one-shot",
+            "role": "return",
+            "material": "glass",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 95,
+              "warmth": 10,
+              "hardness": 75,
+              "depth": 10,
+              "roughness": 15,
+              "sharpness": 90,
+              "boominess": 0,
+              "wetness": 40
+            }
+          },
+          {
+            "exportName": "glassEcho",
+            "kind": "one-shot",
+            "role": "echo",
+            "material": "glass",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 85,
+              "warmth": 15,
+              "hardness": 50,
+              "depth": 10,
+              "roughness": 15,
+              "sharpness": 70,
+              "boominess": 0,
+              "wetness": 80
+            }
+          },
+          {
+            "exportName": "metalReturn",
+            "kind": "one-shot",
+            "role": "return",
+            "material": "metal",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 75,
+              "warmth": 30,
+              "hardness": 85,
+              "depth": 45,
+              "roughness": 60,
+              "sharpness": 75,
+              "boominess": 10,
+              "wetness": 50
+            }
+          },
+          {
+            "exportName": "metalEcho",
+            "kind": "one-shot",
+            "role": "echo",
+            "material": "metal",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 65,
+              "warmth": 35,
+              "hardness": 55,
+              "depth": 45,
+              "roughness": 55,
+              "sharpness": 60,
+              "boominess": 10,
+              "wetness": 95
+            }
+          }
+        ]
       },
       "files": [
         {
@@ -910,7 +1783,162 @@
             "suspend",
             "dispose"
           ]
-        }
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "ambience",
+            "roles": ["portal", "texture"],
+            "tags": ["drone", "strain", "fracture"]
+          },
+          "source": {
+            "domain": "electronic/musical",
+            "material": "membrane",
+            "excitation": "tension",
+            "size": "large",
+            "mass": "heavy",
+            "space": "open"
+          },
+          "morphology": {
+            "archetype": "graduated-continuant",
+            "onset": "tearing bloom",
+            "continuant": "low field bends and crackles",
+            "termination": "collapse seals the field",
+            "noteToNoise": 55
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 30,
+            "warmth": 40,
+            "hardness": 40,
+            "depth": 95,
+            "roughness": 85,
+            "sharpness": 35,
+            "boominess": 85,
+            "wetness": 30
+          }
+        },
+        "voices": [
+          {
+            "exportName": "riftField",
+            "kind": "sustained",
+            "role": "drone",
+            "material": "membrane",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 30,
+              "warmth": 40,
+              "hardness": 25,
+              "depth": 95,
+              "roughness": 85,
+              "sharpness": 25,
+              "boominess": 80,
+              "wetness": 10
+            }
+          },
+          {
+            "exportName": "riftOpening",
+            "kind": "one-shot",
+            "role": "open",
+            "material": "membrane",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 55,
+              "warmth": 35,
+              "hardness": 75,
+              "depth": 90,
+              "roughness": 85,
+              "sharpness": 65,
+              "boominess": 80,
+              "wetness": 15
+            }
+          },
+          {
+            "exportName": "riftCrackle",
+            "kind": "one-shot",
+            "role": "spark",
+            "material": "energy",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 85,
+              "warmth": 15,
+              "hardness": 85,
+              "depth": 15,
+              "roughness": 90,
+              "sharpness": 90,
+              "boominess": 5,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "riftGroan",
+            "kind": "one-shot",
+            "role": "creak",
+            "material": "membrane",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 30,
+              "warmth": 45,
+              "hardness": 30,
+              "depth": 75,
+              "roughness": 80,
+              "sharpness": 30,
+              "boominess": 50,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "riftEcho",
+            "kind": "one-shot",
+            "role": "echo",
+            "material": "membrane",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 35,
+              "warmth": 55,
+              "hardness": 65,
+              "depth": 65,
+              "roughness": 40,
+              "sharpness": 45,
+              "boominess": 40,
+              "wetness": 50
+            }
+          },
+          {
+            "exportName": "riftCollapse",
+            "kind": "one-shot",
+            "role": "collapse",
+            "material": "membrane",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 50,
+              "warmth": 35,
+              "hardness": 40,
+              "depth": 90,
+              "roughness": 75,
+              "sharpness": 40,
+              "boominess": 80,
+              "wetness": 15
+            }
+          },
+          {
+            "exportName": "riftImplosion",
+            "kind": "one-shot",
+            "role": "seal",
+            "material": "membrane",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 40,
+              "warmth": 45,
+              "hardness": 85,
+              "depth": 95,
+              "roughness": 55,
+              "sharpness": 60,
+              "boominess": 95,
+              "wetness": 5
+            }
+          }
+        ]
       },
       "files": [
         {
@@ -968,7 +1996,145 @@
             "suspend",
             "dispose"
           ]
-        }
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "instrument",
+            "roles": ["performance", "accompaniment"],
+            "tags": ["rock", "synth", "arrangement"]
+          },
+          "source": {
+            "domain": "electronic/musical",
+            "material": "mixed",
+            "excitation": "sequence",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "graduated-continuant",
+            "onset": "band enters",
+            "continuant": "layered backing supports played notes",
+            "termination": "transport stops",
+            "noteToNoise": 30
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 70,
+            "warmth": 45,
+            "hardness": 60,
+            "depth": 60,
+            "roughness": 60,
+            "sharpness": 55,
+            "boominess": 40,
+            "wetness": 10
+          }
+        },
+        "voices": [
+          {
+            "exportName": "riffPad",
+            "kind": "one-shot",
+            "role": "pad",
+            "material": "synth",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 45,
+              "warmth": 75,
+              "hardness": 10,
+              "depth": 65,
+              "roughness": 30,
+              "sharpness": 10,
+              "boominess": 20,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "riffArp",
+            "kind": "one-shot",
+            "role": "arpeggio",
+            "material": "string",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 75,
+              "warmth": 40,
+              "hardness": 65,
+              "depth": 20,
+              "roughness": 20,
+              "sharpness": 70,
+              "boominess": 0,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "riffStab",
+            "kind": "one-shot",
+            "role": "accent",
+            "material": "synth",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 70,
+              "warmth": 35,
+              "hardness": 80,
+              "depth": 35,
+              "roughness": 40,
+              "sharpness": 75,
+              "boominess": 10,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "riffRiser",
+            "kind": "one-shot",
+            "role": "transition",
+            "material": "synth",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 80,
+              "warmth": 20,
+              "hardness": 10,
+              "depth": 30,
+              "roughness": 65,
+              "sharpness": 40,
+              "boominess": 10,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "riffLead",
+            "kind": "sustained",
+            "role": "lead",
+            "material": "string",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 75,
+              "warmth": 40,
+              "hardness": 70,
+              "depth": 45,
+              "roughness": 60,
+              "sharpness": 65,
+              "boominess": 10,
+              "wetness": 0
+            }
+          },
+          {
+            "exportName": "riffChoke",
+            "kind": "one-shot",
+            "role": "mute",
+            "material": "string",
+            "timbre": {
+              "basis": "author-intent",
+              "brightness": 45,
+              "warmth": 35,
+              "hardness": 75,
+              "depth": 35,
+              "roughness": 80,
+              "sharpness": 65,
+              "boominess": 20,
+              "wetness": 0
+            }
+          }
+        ]
       },
       "files": [
         {
@@ -1070,6 +2236,40 @@
             "suspend",
             "dispose"
           ]
+        },
+        "brief": {
+          "version": 1,
+          "taxonomy": {
+            "category": "instrument",
+            "roles": ["accompaniment", "beat"],
+            "tags": ["percussion", "rhythm", "backing"]
+          },
+          "source": {
+            "domain": "solid",
+            "material": "mixed",
+            "excitation": "pluck and strike",
+            "size": "unknown",
+            "mass": "unknown",
+            "space": "close"
+          },
+          "morphology": {
+            "archetype": "graduated-continuant",
+            "onset": "bass and kick enter",
+            "continuant": "repeating drum and bass pattern",
+            "termination": "transport stops",
+            "noteToNoise": 40
+          },
+          "timbre": {
+            "basis": "author-intent",
+            "brightness": 45,
+            "warmth": 70,
+            "hardness": 65,
+            "depth": 85,
+            "roughness": 40,
+            "sharpness": 45,
+            "boominess": 70,
+            "wetness": 0
+          }
         }
       },
       "files": [

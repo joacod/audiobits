@@ -19,7 +19,7 @@ at control minima, defaults and maxima.
 
 `registry.json` at the repository root records stable item IDs, export names,
 discovery metadata, required capabilities and complete file manifests.
-Keep metadata and manifests accurate when editing source. `pnpm test:package`
+Keep metadata and manifests accurate when editing source. `pnpm test:consumers`
 installs every registry item with shadcn into separate consumer source trees,
 typechecks every TypeScript file and documented integration against the packed public
 runtime, validates the recipes, and exercises all installed examples plus the

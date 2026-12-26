@@ -57,6 +57,67 @@ still permits only play controls. Validate combined frequency/detune extrema,
 including the context Nyquist limit; do not replace or rewrite the onset curve.
 The Synth lead installed example demonstrates this through an ordinary Voice.
 
+## From cause to layers
+
+Use the [brief](sound-brief.md) to separate the exciter from the resonator.
+Try filtered noise for the strike, decaying sine modes for the body, a quiet
+lower mode for weight and a longer mode or delay for the tail. Omit any layer
+that adds little in context. These parallel layers approximate a struck object.
+For a scrape, sustain filtered noise and map contact pressure to gain and
+cutoff. Let the host release it.
+
+For an idealized resonator, multiply a base frequency by the ratios in a row.
+Start with the first few audible modes.
+
+| Model             | Frequency ratios              |
+| ----------------- | ----------------------------- |
+| Fixed string      | 1, 2, 3, 4                    |
+| Circular membrane | 1, 1.593, 2.136, 2.295, 2.653 |
+| Free-free bar     | 1, 2.757, 5.404, 8.933        |
+| Clamped tine      | 1, 6.267, 17.548              |
+
+Try decay time proportional to `1 / frequency` as a starting point. Shorten
+decays for damped wood or plastic, lengthen them for ringing glass or metal.
+Keep the strike constant while judging the body. Echo Probe's `materials.ts`
+pairs each exciter with mode ratios, levels and decays. Its `recipe.ts` builds
+layers and handles distance filtering separately.
+
+This dry bar sketch uses a shared gate and progressively shorter modes.
+The helper runs at authoring time. Only the resulting data goes into the
+recipe. Verify each mode stays within installed limits and below Nyquist
+at the highest intended pitch.
+
+```ts
+import { defineSound, type Layer } from "audiobits";
+
+const modes = [1, 2.757, 5.404, 8.933].map((ratio, index): Layer => ({
+  id: `mode-${index}`,
+  source: { type: "oscillator", waveform: "sine", frequency: 330 * ratio },
+  gainDb: -24 - 5 * index,
+  envelope: { attack: 0.003, decay: 0.16 / ratio, sustain: 0, release: 0.01 },
+}));
+
+export const barTap = defineSound({
+  schemaVersion: 1,
+  kind: "one-shot",
+  duration: 0.18,
+  layers: [
+    {
+      id: "strike",
+      source: { type: "noise", color: "white" },
+      gainDb: { random: [-34, -32] },
+      envelope: { attack: 0.002, decay: 0.012, sustain: 0, release: 0.01 },
+      effects: [{ type: "filter", filter: "lowpass", frequency: 3200, q: 0.7 }],
+    },
+    ...modes,
+  ],
+});
+```
+
+Check the layer and effect budget before adding more modes. Check the
+summed peak with realistic overlaps. Compare with the strike alone and
+listen for brittle highs or a tail that obscures the next hit.
+
 ## Construct and validate
 
 For silence followed by a crisp secondary transient, check `layer-start-offset`
