@@ -427,7 +427,9 @@ for (const [width, height] of [[390, 844]]) {
       ).toBe(true);
     }
     await page.goto(`${home}/catalog`);
-    await expect(page.locator(".audio-monitor")).toHaveCount(0);
+    await expect(
+      page.getByRole("complementary", { name: "Audio monitor" }),
+    ).toHaveCount(0);
     await expect(page.locator(".catalog-card")).toHaveCount(
       catalogEntries.filter((entry) => entry.category === "bundled").length,
     );

@@ -54,7 +54,7 @@ See the [lifecycle guide](https://www.audiobits.dev/docs/lifecycle).
 
 ## Repository showcase
 
-The complete [public showcase](https://www.audiobits.dev/catalog/energy-charge) and
+The complete [public showcase](https://www.audiobits.dev/experiences/energy-charge) and
 [repository demo](https://github.com/joacod/audiobits/tree/main/catalog/experiences/energy-charge)
 remain available. Their browser host, input adapters, visuals, and HTML are
 repository examples and are excluded from installation. Run the demo from a

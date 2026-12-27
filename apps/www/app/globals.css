@@ -284,38 +284,6 @@
     flex-wrap: wrap;
     align-items: center;
   }
-  .foundation .gallery-mixer {
-    display: grid;
-    grid-template-columns: auto minmax(10rem, 1fr) auto;
-    align-items: center;
-    gap: 1rem 2rem;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: var(--void);
-    border-block: 1px solid var(--graphite-edge);
-    padding: 0.75rem 0;
-  }
-  .foundation .gallery-mixer label {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin: 0;
-    white-space: nowrap;
-    font-size: 0.8rem;
-  }
-  .foundation .gallery-mixer input {
-    width: 100%;
-    min-width: 4rem;
-    max-width: 15rem;
-  }
-  .foundation .gallery-mixer > [role="status"] {
-    font-size: 0.8rem;
-    margin: 0;
-  }
-  .foundation .gallery-mixer > [role="alert"] {
-    grid-column: 1 / -1;
-  }
   .foundation .output-scope {
     background: var(--graphite);
     border: 1px solid var(--graphite-edge);
@@ -483,25 +451,6 @@
     }
   }
   @media (max-width: 760px) {
-    .foundation .gallery-mixer {
-      grid-template-columns: auto 1fr;
-      gap: 0.5rem;
-    }
-    .foundation .gallery-mixer label {
-      grid-column: 1 / -1;
-      justify-content: space-between;
-    }
-    .foundation .gallery-mixer input {
-      max-width: 55%;
-    }
-    .foundation .gallery-mixer > [role="status"] {
-      grid-column: 2;
-      grid-row: 1;
-      justify-self: end;
-    }
-    .foundation .gallery-mixer button {
-      font-size: 0.8rem;
-    }
     .foundation .output-scope {
       padding: 1rem;
     }
@@ -523,10 +472,6 @@
 
 @layer components {
   @media (max-width: 760px) {
-    .foundation .gallery-mixer {
-      padding-block: 0.5rem;
-      row-gap: 0;
-    }
     .foundation .output-scope {
       padding: 0.75rem;
     }
@@ -538,45 +483,6 @@
 }
 
 @layer components {
-  .foundation .audio-monitor {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-    position: static;
-    padding: 1rem;
-    border: 1px solid var(--graphite-edge);
-  }
-  .foundation .monitor-heading h2 {
-    font-size: 1.4rem;
-    margin: 0 0 0.5rem;
-  }
-  .foundation .monitor-heading span {
-    font-size: 0.875rem;
-  }
-  .foundation .audio-monitor .output-scope {
-    padding: 0.75rem;
-  }
-  .foundation .audio-monitor .output-scope canvas,
-  .foundation .audio-monitor .signal-rest {
-    height: 5rem;
-  }
-  .foundation .audio-monitor figcaption {
-    font-size: 0.75rem;
-  }
-  .foundation .audio-monitor label {
-    display: block;
-    white-space: normal;
-  }
-  .foundation .audio-monitor input {
-    max-width: none;
-  }
-  .foundation .monitor-settings summary {
-    padding-block: 0.5rem;
-  }
-  .foundation .monitor-settings label {
-    margin-top: 0.75rem;
-  }
   .foundation .variation-controls {
     display: flex;
     gap: 1rem;
@@ -619,9 +525,6 @@
     min-height: 24rem;
   }
   @media (max-width: 760px) {
-    .foundation .audio-monitor {
-      padding: 0.75rem;
-    }
     .foundation .sound-portrait canvas {
       height: 13rem;
     }
@@ -785,7 +688,7 @@
     transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .foundation.landing :is(.landing-experience, .landing-sound-entry) h3,
-  .foundation.catalog-page .catalog-card h3 a {
+  .foundation.catalog-page .catalog-card h2 a {
     color: var(--ink);
     text-shadow: none;
     transition: text-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -793,12 +696,12 @@
   .foundation.landing
     :is(.landing-experience, .landing-sound-entry):is(:hover, :focus-visible)
     h3,
-  .foundation.catalog-page .catalog-card:is(:hover, :focus-within) h3 a {
+  .foundation.catalog-page .catalog-card:is(:hover, :focus-within) h2 a {
     text-shadow: 0.08em 0.07em 0 var(--signal-mid);
   }
   @media (prefers-reduced-motion: reduce) {
     .foundation.landing :is(.landing-experience, .landing-sound-entry) h3,
-    .foundation.catalog-page .catalog-card h3 a {
+    .foundation.catalog-page .catalog-card h2 a {
       transition: none;
     }
   }
