@@ -181,7 +181,7 @@ fresh user gesture. See the
 
 ## Repository showcase
 
-The complete [public showcase](https://www.audiobits.dev/catalog/riff-reactor)
+The complete [public showcase](https://www.audiobits.dev/experiences/riff-reactor)
 and
 [repository source](https://github.com/joacod/audiobits/tree/main/catalog/experiences/riff-reactor)
 remain available. The website audio-reactive Three.js reactor, note highway, lanes, judging, streaks and scoring

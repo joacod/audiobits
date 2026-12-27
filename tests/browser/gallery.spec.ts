@@ -42,6 +42,7 @@ test("catalog dry signals replay seeded noise, live smoothing and releases", asy
           energy: number;
           latePeak: number;
           action: string;
+          scenario: string;
         }>;
       };
       const results = [];
@@ -71,11 +72,11 @@ test("catalog dry signals replay seeded noise, live smoothing and releases", asy
   for (const result of results) {
     if (result.action === "cancel") expect(result.energy).toBe(0);
     else expect(result.energy).toBeGreaterThan(0);
-    expect(result.difference).toBeLessThan(0.000001);
+    expect(result.difference, result.scenario).toBeLessThan(0.000001);
     expect(result.latePeak).toBe(0);
   }
   console.log(
-    `Catalog signal ${browser.browserType().name()} ${browser.version()}: ${results.length} scenarios; max difference ${Math.max(...results.map((r) => r.difference))}`,
+    `Catalog signal ${browser.browserType().name()} ${browser.version()}: ${results.length} scenarios; max replay or step difference ${Math.max(...results.map((r) => r.difference))}`,
   );
 });
 
@@ -131,9 +132,13 @@ test("workbench controls stay disabled until hydration owns them", async ({
     "glass notification",
     "power-up",
   ]) {
-    await page
-      .getByRole("button", { name: `Play ${kind}`, exact: true })
-      .click();
+    const play = page.getByRole("button", {
+      name: `Play ${kind}`,
+      exact: true,
+    });
+    const card = page.getByRole("article").filter({ has: play });
+    await play.click();
+    await expect(card).toHaveAttribute("data-status", /^(playing|ready)$/);
+    await expect(card.getByRole("alert")).toHaveCount(0);
   }
-  await expect(page.locator(".gallery-mixer > [role=alert]")).toHaveCount(0);
 });

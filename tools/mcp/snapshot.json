@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/joacod/audiobits",
-  "revision": "66d054a9966f00ab5f97e3b65c9d508b4f7f4f72",
+  "revision": "1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9",
   "items": [
     {
       "name": "confirmation",
@@ -76,7 +76,7 @@
           "sha256": "c5beb8e75c60d9096c51af98d608d538c5503c68a8e88de7db2af97128a80bc1"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "echo-probe",
@@ -297,11 +297,11 @@
           "path": "catalog/experiences/echo-probe/README.md",
           "type": "registry:file",
           "target": "~/src/sounds/experiences/echo-probe/README.md",
-          "bytes": 8496,
-          "sha256": "b6b9cc6943797a4cc173c5ffeddc08c1041af85b693fcf9bb2e26ec89d3489e5"
+          "bytes": 8500,
+          "sha256": "d83802e1cb3bce901c867b6e79631444c1f39b2d4b0f1359a751d45dbce93765"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "electric-guitar-lead",
@@ -413,7 +413,7 @@
           "sha256": "eac191b32535b33dd9bd0a5623704b53cbb9059042a122347ce2c4792273c599"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "energy-charge",
@@ -506,11 +506,11 @@
           "path": "catalog/experiences/energy-charge/README.md",
           "type": "registry:file",
           "target": "~/src/sounds/experiences/energy-charge/README.md",
-          "bytes": 2462,
-          "sha256": "201bd9a384a12b2d7aae89080adfc088b526650ed65acf157afb64718052b241"
+          "bytes": 2466,
+          "sha256": "0f75acd7c10e0ba519e363286ba7dd08d9faadc81dd6c70cb2647f860e168232"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "gentle-rejection",
@@ -586,7 +586,7 @@
           "sha256": "f939d15effe7d65e5b41ed95b67ecd60ab6b6a3f7593573d5d940ad332565637"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "glass-notification",
@@ -662,7 +662,7 @@
           "sha256": "932b43c2d6bbd659a866a828166c033589222cfd7d5b27610769543aeea04412"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "groove-mixer",
@@ -780,7 +780,7 @@
           "sha256": "2c0b54c5617060b8f0cb0abe14c07184345acc56e0fdd83bf4d33bf560af3000"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/experiences/groove-mixer/README.md for integration and lifecycle guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/experiences/groove-mixer/README.md for integration and lifecycle guidance."
     },
     {
       "name": "impact",
@@ -856,7 +856,7 @@
           "sha256": "ea7aa0c269286becd7dc0414263d2d3af08106de80269b6dc71a6e1bf6b36f1b"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "lightsaber",
@@ -1036,11 +1036,11 @@
           "path": "catalog/experiences/lightsaber/README.md",
           "type": "registry:file",
           "target": "~/src/sounds/experiences/lightsaber/README.md",
-          "bytes": 2900,
-          "sha256": "a17fe29dadc24b0cb649373dc48f4e6fd5f3b521908d091db5f3f87ac468baed"
+          "bytes": 2904,
+          "sha256": "869d589dd9a7ab942b4d9306bbeaaca18c04b6f380f597d0f22fe862f351223e"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "picked-bass",
@@ -1145,7 +1145,7 @@
           "sha256": "cae015d86615bcf6807d84b3e57eca6a7ab4de4ae6cbb4781d624f9dfe32f46a"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "power-up",
@@ -1221,7 +1221,7 @@
           "sha256": "03c025d4b143d7b7ce1c58266b8b1048b4f186e6b60457fcccf0fbf8bb6ed8cb"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "reactive-thruster",
@@ -1314,11 +1314,11 @@
           "path": "catalog/experiences/reactive-thruster/README.md",
           "type": "registry:file",
           "target": "~/src/sounds/experiences/reactive-thruster/README.md",
-          "bytes": 2601,
-          "sha256": "44576ecd2ad32f5591a350070293414f10c4db49e0af11b293e5bca642108512"
+          "bytes": 2605,
+          "sha256": "3f6fb728ff784b544b4f1bbb87bbfc15523ab77bad392d1b44036d3d40684cbf"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "rhythm-guitar",
@@ -1423,7 +1423,7 @@
           "sha256": "d6b59e4ba63a23779491f35f55ed908e3b78fbd7c9951aa5051f5d5ea891ec76"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "riff-reactor",
@@ -1649,8 +1649,8 @@
           "path": "catalog/experiences/riff-reactor/README.md",
           "type": "registry:file",
           "target": "~/src/sounds/experiences/riff-reactor/README.md",
-          "bytes": 10053,
-          "sha256": "388366564a63e3d1b41dc7584b911a9cb53ca18ceb0037ee1ace10a009a74e6a"
+          "bytes": 10057,
+          "sha256": "bfe8ba378ec7a2c294ad8df6a6bcea9e22c9fc4b766df0f98af5c8baba492f20"
         },
         {
           "path": "catalog/helpers/instrument.ts",
@@ -1688,7 +1688,7 @@
           "sha256": "4d3320db9a7dd179abf29fab194c5246703d5fa6e8384debbcfcb6def466092f"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "rock-drum-kit",
@@ -1859,7 +1859,7 @@
           "sha256": "53257cc952f4d8300efc79783f73f3787cbaef9e9cc68f636cc7024cf3f54c32"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "synth-lead",
@@ -1977,7 +1977,7 @@
           "sha256": "5a50938fd051d8f5481b7c1d1dedcace951ff5f51df63cda2b40773471f03d83"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "tactile-click",
@@ -2053,7 +2053,7 @@
           "sha256": "edd22c158c223e275e5d7d11edc22a0748823bc5ddb6f97b7f511653ee607479"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "the-rift",
@@ -2270,11 +2270,11 @@
           "path": "catalog/experiences/the-rift/README.md",
           "type": "registry:file",
           "target": "~/src/sounds/experiences/the-rift/README.md",
-          "bytes": 3597,
-          "sha256": "dedc94c16bbd17d9e3b0a73c6eead04cdb020485dae239b0f61e2381161f45fa"
+          "bytes": 3601,
+          "sha256": "f671edb082c19e94653a13a0b8eca820471ac589af0ef974010dea8653c18ea5"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "thruster",
@@ -2355,7 +2355,7 @@
           "sha256": "6531d046a375451d7f25afff12a239aacae3d9bebfdf14d20801202013a13a7e"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     },
     {
       "name": "whoosh",
@@ -2431,7 +2431,7 @@
           "sha256": "ae1552191f4ff969833ea0bad24701c920f6b7defaa5902d38bbf46a0321c7e6"
         }
       ],
-      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/66d054a9966f00ab5f97e3b65c9d508b4f7f4f72/catalog/README.md for integration and update guidance."
+      "docs": "You own the installed source. Customize it locally. See https://github.com/joacod/audiobits/blob/1dea1a28b3c4dd7ae0ada6124d50f5b6f31b13c9/catalog/README.md for integration and update guidance."
     }
   ]
 }

@@ -132,7 +132,7 @@ the same voices with their native echo for late grains (`woodEcho`,
 `glassEcho`, `metalEcho`). It exports only recipes. `controller.ts` exposes them
 by material as `probeReturns` and `probeEchoes`.
 
-Try the [showcase](https://www.audiobits.dev/catalog/echo-probe).
+Try the [showcase](https://www.audiobits.dev/experiences/echo-probe).
 The [repository acoustic bench](https://github.com/joacod/audiobits/tree/main/catalog/experiences/echo-probe)
 keeps the original PR #100 reference and the production materials available for
 review. Select a composition and material, remember it, then change one control

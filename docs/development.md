@@ -289,12 +289,14 @@ interaction/lifecycle behavior.
 to try one and inspect its controller usage. Legacy showcase links under
 `/catalog` redirect to the matching experience.
 
-`/catalog` keeps one engine for the sound previews. The output strip is a
-desktop row and a compact mobile dock. Install and usage actions precede the
-collapsed Recipe editor; Copy usage uses accepted recipe data, current parameters and
-seed. `/catalog/[slug]` uses that same session contract for one catalog sound. Each mounted workbench owns one engine and
-disposes it when the visitor leaves the entry. Restore in the Recipe section
-restores the catalog recipe, primary controls and seed 42; Reset variation
+`/catalog` shares one engine across sound cards. Starting a preview stops the
+previous one. Use `/catalog/browse` to audition individual sounds, kit voices
+and experience parts, or `/catalog/[slug]` to open one sound's workbench.
+Each workbench owns one engine and disposes it when the visitor leaves.
+
+Install and usage actions appear above the collapsed Recipe editor. Copy usage
+includes the accepted recipe, current parameters and seed. Restore in the Recipe
+section restores the catalog recipe, control defaults and seed 42. Reset variation
 changes only the seed. JSON Apply reports validation issues and preserves
 last-valid playback; applying valid data stops current voices. No JavaScript
 text is evaluated.

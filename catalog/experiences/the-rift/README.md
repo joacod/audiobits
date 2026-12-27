@@ -83,7 +83,7 @@ teardown. Returning requires a fresh user gesture. See the
 
 ## Repository showcase
 
-The complete [public showcase](https://www.audiobits.dev/catalog/the-rift) and
+The complete [public showcase](https://www.audiobits.dev/experiences/the-rift) and
 [repository source](https://github.com/joacod/audiobits/tree/main/catalog/experiences/the-rift)
 remain available. The website stage, gestures and visuals are repository
 examples and are excluded from installation.
