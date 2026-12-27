@@ -234,10 +234,7 @@ test("thruster stays sustained, follows live throttle, and navigation disposes a
     page.locator(".catalog-transport").getByRole("status"),
   ).toHaveText("Audio: idle");
   await expect.poll(() => contexts(page)).toEqual(["closed"]);
-  await page
-    .getByRole("link", { name: "Catalog", exact: true })
-    .first()
-    .click();
+  await page.getByRole("link", { name: "Sounds", exact: true }).first().click();
   await expect(page).toHaveURL(`${home}/catalog`);
 });
 
@@ -364,7 +361,7 @@ test("install command clipboard denial preserves a selectable command", async ({
     });
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${home}/catalog/reactive-thruster`);
+  await page.goto(`${home}/experiences/reactive-thruster`);
   const adoption = page.getByRole("region", { name: "Add to project" });
   await adoption
     .getByRole("button", {
@@ -397,7 +394,9 @@ for (const [width, height] of [[390, 844]]) {
       "reactive-thruster",
       "energy-charge",
     ]) {
-      await page.goto(`${home}/catalog/${slug}`);
+      await page.goto(
+        home + catalogEntries.find((entry) => entry.slug === slug)!.href,
+      );
       await page.evaluate(() => document.fonts.ready);
       await expect(
         page.getByRole("button", { name: /^Copy .* command$/ }),
@@ -430,7 +429,7 @@ for (const [width, height] of [[390, 844]]) {
     await page.goto(`${home}/catalog`);
     await expect(page.locator(".audio-monitor")).toHaveCount(0);
     await expect(page.locator(".catalog-card")).toHaveCount(
-      catalogEntries.length,
+      catalogEntries.filter((entry) => entry.category === "bundled").length,
     );
     expect(
       await page.evaluate(

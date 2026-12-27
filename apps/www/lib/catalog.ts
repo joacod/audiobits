@@ -75,18 +75,10 @@ const experienceEntries = [
   },
 ] as const;
 
-export const catalogGroups = [
-  {
-    id: "experiences",
-    title: "Interactive experiences",
-    category: "experience",
-  },
-  { id: "sounds", title: "Catalog sounds", category: "bundled" },
-] as const satisfies readonly {
-  id: string;
-  title: string;
-  category: CatalogCategory;
-}[];
+export const catalogGroups = {
+  experience: { title: "Experiences", href: "/experiences" },
+  bundled: { title: "Sounds", href: "/catalog" },
+} as const;
 
 // Static imports, controls, previews and experience order are website setup.
 // Cards, sidebar and detail pagination share this order; recipes use registry order.
@@ -124,7 +116,7 @@ export function createCatalogEntries(
           title: entry.title,
           description: entry.description,
           category: "experience",
-          href: `/catalog/${entry.name}`,
+          href: item.experience.href,
           controls: item.experience.controls,
           preview: { family: item.preview },
           source: { item: entry.name, files: item.experience.sourceFiles },
@@ -138,7 +130,7 @@ export function createCatalogEntries(
             description:
               "See a dark room through sound. Aim and send a pulse, then watch wood, metal and glass appear as their echoes return.",
             category: "experience" as const,
-            href: "/catalog/echo-vision",
+            href: "/experiences/echo-vision",
             controls: ["Aim", "Pulse", "Listen", "Reveal"],
             preview: { family: "pulse" as const },
             source: {
@@ -179,6 +171,9 @@ export function catalogEntriesByCategory(
 export function catalogEntriesByCategory(
   category: "bundled",
 ): readonly BundledCatalogEntry[];
+export function catalogEntriesByCategory(
+  category: CatalogCategory,
+): readonly CatalogEntry[];
 export function catalogEntriesByCategory(category: CatalogCategory) {
   return catalogEntries.filter((entry) => entry.category === category) as
     readonly ExperienceCatalogEntry[] | readonly BundledCatalogEntry[];

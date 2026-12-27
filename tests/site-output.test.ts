@@ -55,9 +55,15 @@ test("every production route has canonical metadata, installed commands and orde
     },
     {
       path: "/catalog",
-      title: "AudioBits | Catalog",
+      title: "AudioBits | Sounds",
       description:
-        "Browse interactive experiences and catalog sounds. Play a recipe, then open its workbench or the full example.",
+        "Preview individual sounds, adjust their parameters and copy the recipes into your project.",
+    },
+    {
+      path: "/experiences",
+      title: "AudioBits | Experiences",
+      description:
+        "Play interactive audio experiences and install their sound controllers in your project.",
     },
     ...catalogEntriesByCategory("experience").map((entry) => ({
       path: entry.href,
@@ -107,19 +113,28 @@ test("every production route has canonical metadata, installed commands and orde
     );
     const links = tags(html, "a");
     expect(
-      links.filter((tag) => /^\/(sounds|experiences)(?:\/|$)/.test(tag.href)),
+      links.filter(
+        (tag) =>
+          /^\/sounds(?:\/|$)/.test(tag.href) ||
+          catalogEntriesByCategory("experience").some(
+            (entry) => tag.href === "/catalog/" + entry.slug,
+          ),
+      ),
     ).toEqual([]);
-    if (route.path === "/catalog") {
+    if (route.path === "/catalog" || route.path === "/experiences") {
+      const entries = catalogEntriesByCategory(
+        route.path === "/catalog" ? "bundled" : "experience",
+      );
       const cards = [
         ...html.matchAll(
           /<article\b[^>]*data-catalog-entry="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g,
         ),
       ];
       expect(cards.map(([, slug]) => slug)).toEqual(
-        catalogEntries.map((entry) => entry.slug),
+        entries.map((entry) => entry.slug),
       );
       for (const [index, card] of cards.entries()) {
-        const entry = catalogEntries[index];
+        const entry = entries[index];
         expect(text(card[2])).toContain(entry.title);
         expect(text(card[2])).toContain(entry.description);
         expect(tags(card[2], "a")).toEqual([
@@ -138,10 +153,11 @@ test("every production route has canonical metadata, installed commands and orde
       expect.objectContaining({ href: "/docs/catalog#install-source" }),
     );
     expect(text(html)).toContain("Installs the catalog defaults");
-    const index = catalogEntries.indexOf(entry);
+    const entries = catalogEntriesByCategory(entry.category);
+    const index = entries.indexOf(entry);
     for (const [rel, neighbor] of [
-      ["prev", catalogEntries[index - 1]],
-      ["next", catalogEntries[index + 1]],
+      ["prev", entries[index - 1]],
+      ["next", entries[index + 1]],
     ] as const) {
       const pagination = links.filter((link) => link.rel === rel);
       expect(pagination, `${route.path} ${rel}`).toEqual(

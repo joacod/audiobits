@@ -3,11 +3,23 @@ title: Catalog and editable source
 description: Install portable recipes and sound controllers through shadcn, then connect your application inputs.
 ---
 
-The [catalog](/catalog) lets you hear sounds, adjust their controls, and inspect
-their source. The [GitHub source registry](https://github.com/joacod/audiobits/blob/main/registry.json)
+Browse [Sounds](/catalog) to adjust individual recipes or try
+[Experiences](/experiences) to hear how controllers respond to input. The [GitHub source registry](https://github.com/joacod/audiobits/blob/main/registry.json)
 distributes that source into your application. `audiobits` supplies the runtime;
 the installed files supply sound behavior. Your application supplies events,
 state and presentation.
+
+Use the [sound browser](/catalog/browse) to audition individual exports.
+Category distinguishes standalone sounds, kit voices and experience parts.
+Function describes the intended use, such as UI or Foley. Try Role **echo**,
+Material **wood** and Timbre **warmth** to find the wooden echo in Echo Probe.
+The install command still belongs to the parent item.
+
+The registry stores the design brief in `meta.brief` and individual voice
+details in `meta.voices` where needed. A timbre filter selects targets rated
+at least 60 out of 100. These are design intentions. Use Source to filter by
+waveform or noise, and listen to check the result. Keep discovery metadata
+outside recipe JSON.
 
 ## Recipes and experiences
 
@@ -18,18 +30,18 @@ controlled by your own host. Simple sounds need no controller, including a
 sustained recipe driven directly by `voice.set()`. See the [recipe reference](/docs/recipes).
 
 An **experience** installs sound recipes, a reusable sound controller, and an
-integration guide. Try [Energy Charge](/catalog/energy-charge) for
-application-supplied progress or [Reactive Thruster](/catalog/reactive-thruster)
-for application-supplied throttle, or [Lightsaber](/catalog/lightsaber) for
-motion and collision events. [Echo Probe](/catalog/echo-probe) schedules a pulse
+integration guide. Try [Energy Charge](/experiences/energy-charge) for
+application-supplied progress or [Reactive Thruster](/experiences/reactive-thruster)
+for application-supplied throttle, or [Lightsaber](/experiences/lightsaber) for
+motion and collision events. [Echo Probe](/experiences/echo-probe) schedules a pulse
 and pulse-preserving, surface-colored returns from application-supplied distance,
 pan, intensity, and surface values. It separates material from propagation and
 adds a sparse late field with short native delay copies. The registry specifies
 the delay-capable runtime range. Rapid emissions prioritize new pulses and early returns
-over older tails. [The Rift](/catalog/the-rift) keeps a sustained field alive
+over older tails. [The Rift](/experiences/the-rift) keeps a sustained field alive
 after an opening, shaped by application-supplied aperture, tension and
 instability, evolves it on its own with bounded audio-clock disturbances, and
-ends with a deliberate collapse. [Riff Reactor](/catalog/riff-reactor) plays
+ends with a deliberate collapse. [Riff Reactor](/experiences/riff-reactor) plays
 an original synth-rock band on the audio clock in short lookahead batches,
 performs application-judged lead notes at their charted pitch, and moves
 between three arrangement tiers on bar lines. Its installed music helpers let
@@ -40,11 +52,11 @@ for notation, presets and note-length behavior. Pitch names and numbers describe
 tuning, while recipe layers, envelopes, transients and filters define timbre.
 Riff's picked-string and resonant-percussion palette uses those same primitives. Connect the controller to your application;
 complete browser demonstrations remain in the public repository.
-[Echo Vision](/catalog/echo-vision) uses Echo Probe's existing sound controller
+[Echo Vision](/experiences/echo-vision) uses Echo Probe's existing sound controller
 in a dark 3D room. Application geometry supplies material, distance and direction;
 surfaces appear when their echoes return. Install Echo Probe for the sound source.
 
-[Groove Mixer](/catalog/groove-mixer) loops a two-bar bass-and-drums beat at
+[Groove Mixer](/experiences/groove-mixer) loops a two-bar bass-and-drums beat at
 120 BPM. Balance or mute drums, bass and the overall mix independently. Its
 installed controller owns lookahead scheduling and cancellation; your host
 owns activation, presentation and engine disposal. The website pairs drum

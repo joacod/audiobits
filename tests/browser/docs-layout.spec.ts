@@ -62,7 +62,10 @@ test("docs branding and persistent theme across reloads", async ({ page }) => {
       siteNavigation.getByRole("link", { name: "Home" }),
     ).toHaveAttribute("href", "/");
     await expect(
-      siteNavigation.getByRole("link", { name: "Catalog" }),
+      siteNavigation.getByRole("link", { name: "Experiences" }),
+    ).toHaveAttribute("href", "/experiences");
+    await expect(
+      siteNavigation.getByRole("link", { name: "Sounds" }),
     ).toHaveAttribute("href", "/catalog");
     await expect(
       sidebar.getByRole("button", { name: "Toggle Theme" }),

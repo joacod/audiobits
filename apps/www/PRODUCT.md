@@ -70,10 +70,9 @@ stages prioritize their direct gestures and existing keyboard alternatives.
 - `/`: persuade through a full-bleed Lightsaber interaction, then preview the
   catalog, show how to install editable source, introduce Skill/AI adoption and
   finish with the footer. Static previews add no live audio sessions.
-- `/catalog`: browse current experiences first and sounds second through
-  collectible covers. Play sounds from the shared session and open each full
-  interaction or workbench. Grouping uses current catalog metadata.
-- `/catalog/[slug]`: hear and manipulate one sound or experience, then install
-  source and connect its usage example. The stage, playback and inspector share
-  one frame; the host owns audio intent, interruption handling and disposal.
+- `/experiences` lists interactive covers. Open `/experiences/[slug]` to try
+  a showcase and install its controller. The host owns audio intent, interruption
+  handling and disposal.
+- `/catalog` previews individual sounds through a shared session. Open
+  `/catalog/[slug]` to adjust one sound and copy its recipe and usage example.
 - `/docs`: read the calm Fumadocs reference, separate from showcase presentation.

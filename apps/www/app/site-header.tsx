@@ -7,7 +7,11 @@ import { BrowserNotice } from "./browser-notice";
 
 const github = "https://github.com/joacod/audiobits";
 
-export function SiteHeader({ current }: { current?: "home" | "catalog" }) {
+export function SiteHeader({
+  current,
+}: {
+  current?: "home" | "catalog" | "experiences";
+}) {
   return (
     <header className="site-header">
       <nav className="site-nav" aria-label="Main navigation">
@@ -17,10 +21,16 @@ export function SiteHeader({ current }: { current?: "home" | "catalog" }) {
         </ExperienceLink>
         <div className="site-nav-links">
           <Link
+            href="/experiences"
+            aria-current={current === "experiences" ? "page" : undefined}
+          >
+            Experiences
+          </Link>
+          <Link
             href="/catalog"
             aria-current={current === "catalog" ? "page" : undefined}
           >
-            Catalog
+            Sounds
           </Link>
           <Link href="/docs">Docs</Link>
           <a

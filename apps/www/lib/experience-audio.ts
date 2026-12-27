@@ -23,7 +23,7 @@ export type ExperienceId = keyof typeof factories;
 
 function experienceAt(path: string): ExperienceId | undefined {
   if (path === "/") return "lightsaber";
-  const slug = path.replace(/^\/catalog\//, "");
+  const slug = path.replace(/^\/experiences\//, "");
   return Object.hasOwn(factories, slug) ? (slug as ExperienceId) : undefined;
 }
 

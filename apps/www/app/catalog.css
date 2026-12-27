@@ -66,9 +66,6 @@
     line-height: 1.15;
     letter-spacing: -0.02em;
   }
-  .foundation.catalog-page .catalog-section + .catalog-section {
-    margin-top: 1.5rem;
-  }
   .foundation.catalog-page .catalog-open {
     display: inline-flex;
     align-items: center;
@@ -743,18 +740,10 @@
   .foundation.catalog-page .catalog-index {
     padding-top: 1.5rem;
   }
-  .foundation.catalog-page .catalog-index h2 {
-    margin: 0 0 1rem;
-    font-size: 2rem;
-    line-height: 1;
-  }
   .foundation.catalog-page .catalog-cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.25rem;
-  }
-  .foundation.catalog-page .catalog-index .catalog-section + .catalog-section {
-    margin-top: 3rem;
   }
   .foundation.catalog-page .catalog-card {
     position: relative;
@@ -801,24 +790,24 @@
     min-height: 9rem;
     padding: 1.25rem 1.25rem 0;
   }
-  .foundation.catalog-page .catalog-card h3 {
+  .foundation.catalog-page .catalog-card h2 {
     margin: 0;
     font-size: 2rem;
     line-height: 1.05;
   }
-  .foundation.catalog-page .catalog-card h3 a {
+  .foundation.catalog-page .catalog-card h2 a {
     text-decoration: none;
   }
-  .foundation.catalog-page .catalog-card h3 a::after {
+  .foundation.catalog-page .catalog-card h2 a::after {
     position: absolute;
     inset: 0;
     content: "";
     border-radius: 6px;
   }
-  .foundation.catalog-page .catalog-card h3 a:focus-visible {
+  .foundation.catalog-page .catalog-card h2 a:focus-visible {
     outline: none;
   }
-  .foundation.catalog-page .catalog-card h3 a:focus-visible::after {
+  .foundation.catalog-page .catalog-card h2 a:focus-visible::after {
     outline: 3px solid var(--ink);
     outline-offset: 4px;
   }
@@ -911,7 +900,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .foundation.catalog-page .catalog-card,
-    .foundation.catalog-page .catalog-card h3 a {
+    .foundation.catalog-page .catalog-card h2 a {
       transition: none;
     }
   }
@@ -922,16 +911,12 @@
     padding-top: 3rem;
   }
   .foundation.catalog-page .catalog-index > h1 {
-    font-size: clamp(5rem, 12vw, 10rem);
+    font-size: min(15vw, clamp(5rem, 12vw, 10rem));
     line-height: 0.85;
   }
   .foundation.catalog-page .catalog-intro {
     margin-block: 1.5rem 3rem;
     font-size: 1rem;
-  }
-  .foundation.catalog-page .catalog-index h2 {
-    font-size: clamp(2rem, 4vw, 3rem);
-    margin-bottom: 1.5rem;
   }
   .foundation.catalog-page .catalog-cards {
     gap: 2.5rem 1.5rem;
@@ -1013,7 +998,7 @@
     min-height: 0;
     flex: 1;
   }
-  .foundation.catalog-page .catalog-card h3 {
+  .foundation.catalog-page .catalog-card h2 {
     font-size: clamp(2rem, 3vw, 2.8rem);
     line-height: 1;
   }
@@ -1029,7 +1014,7 @@
   .foundation.catalog-page .catalog-card-actions > span {
     font-size: 0.75rem;
   }
-  .foundation.catalog-page .catalog-card h3 a::after {
+  .foundation.catalog-page .catalog-card h2 a::after {
     border-radius: 3px;
   }
   .foundation.catalog-page
@@ -1131,5 +1116,35 @@
     .foundation.catalog-page .catalog-stage .output-scope canvas {
       height: 9rem;
     }
+  }
+}
+
+@layer components {
+  .foundation .live-estimates {
+    font-size: 0.75rem;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+  }
+  .foundation .live-estimates dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+  }
+  .foundation .live-estimates dt,
+  .foundation .live-estimates > div:last-child {
+    color: color-mix(in srgb, var(--mute) 75%, var(--ink));
+  }
+  .foundation .live-estimates dd {
+    font-size: 1rem;
+  }
+  .foundation .live-estimates [role="alert"]:empty {
+    border: 0;
+    padding: 0;
+  }
+  .foundation .live-estimates [role="alert"] {
+    color: var(--ink);
+    border-color: var(--signal-high);
+    font-weight: bold;
   }
 }

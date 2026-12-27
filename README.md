@@ -63,9 +63,9 @@ recipe data.
 
 ### Interactive examples
 
-[Energy Charge](https://www.audiobits.dev/catalog/energy-charge),
-[Reactive Thruster](https://www.audiobits.dev/catalog/reactive-thruster), and
-[Lightsaber](https://www.audiobits.dev/catalog/lightsaber) demonstrate sound driven
+[Energy Charge](https://www.audiobits.dev/experiences/energy-charge),
+[Reactive Thruster](https://www.audiobits.dev/experiences/reactive-thruster), and
+[Lightsaber](https://www.audiobits.dev/experiences/lightsaber) demonstrate sound driven
 by application state and events. Install their reusable sound controllers through
 the [source registry](catalog/README.md) and connect your existing controls.
 The showcases' visuals and input adapters remain separate.

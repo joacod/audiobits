@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
 import snapshot from "./snapshot.json" with { type: "json" };
-import type { RuntimeInfo } from "./contracts.js";
+import { soundFacets } from "./facets.js";
+import type { RuntimeInfo, Search } from "./contracts.js";
 import { ToolError } from "./errors.js";
 import { validSourcePath } from "./source-path.mjs";
 
@@ -21,34 +22,127 @@ export function itemByName(name: string): CatalogItem {
   return item;
 }
 
-// Search only registry-owned metadata. Token matches score independently so natural
-// language requests such as "soft notification for completed action" remain useful.
-export function searchCatalog(query: string, category?: string, limit = 10) {
+// Evaluate filters together on one export before ranking the parent install.
+function match(
+  item: CatalogItem,
+  exportName: string,
+  filters: Omit<Search, "limit" | "cursor" | "query">,
+  tokens: string[],
+) {
+  const facets = soundFacets(item.meta, exportName);
+  const fields = {
+    category: [...item.categories, facets.category],
+    role: facets.roles,
+    domain: [facets.domain],
+    material: [facets.material],
+    kind: facets.kinds,
+    tags: facets.tags,
+    timbre: facets.timbre,
+    ucs: facets.ucs ? [facets.ucs.version, facets.ucs.catId] : [],
+  };
+  const reasons: string[] = [];
+  for (const key of [
+    "category",
+    "role",
+    "domain",
+    "material",
+    "kind",
+    "tags",
+    "timbre",
+  ] as const) {
+    const filter = filters[key];
+    if (!filter) continue;
+    const values: string[] = fields[key];
+    const requested = Array.isArray(filter) ? filter : [filter];
+    if (!requested.every((value) => values.includes(value))) return;
+    reasons.push(key + "=" + requested.join(","));
+  }
+  if (filters.ucs) {
+    if (
+      filters.ucs.version !== facets.ucs?.version ||
+      filters.ucs.catId !== facets.ucs.catId
+    )
+      return;
+    reasons.push("ucs=" + filters.ucs.version + "/" + filters.ucs.catId);
+  }
+  const { source, morphology } = item.meta.brief;
+  const searchable = Object.entries({
+    export: [exportName, exportName.replace(/([a-z])([A-Z])/g, "$1 $2")],
+    title: [item.name, item.title],
+    ...fields,
+    description: [item.description],
+    source: [source.excitation, source.size, source.mass, source.space],
+    morphology: [
+      morphology.archetype,
+      morphology.onset,
+      morphology.continuant,
+      morphology.termination,
+    ],
+  }).map(([key, values]) => [key, values.join(" ").toLowerCase()]);
+  let score = 0;
+  for (const token of tokens) {
+    const field = searchable.find(([, value]) => value.includes(token));
+    if (!field) continue;
+    score +=
+      field[0] === "export" ? 4 : ["title", "tags"].includes(field[0]) ? 3 : 1;
+    reasons.push(field[0] + "=" + token);
+  }
+  if (tokens.length && !score) return;
+  return { exportName, score, matchReasons: [...new Set(reasons)] };
+}
+
+export function searchCatalog({ query, limit, cursor, ...filters }: Search) {
   const tokens = [...new Set(query.toLowerCase().match(/[a-z0-9]+/g) ?? [])];
-  return catalog.items
-    .filter((item) => !category || item.categories.includes(category))
-    .map((item) => {
-      const title =
-        `${item.name} ${item.title} ${item.meta.tags.join(" ")}`.toLowerCase();
-      const text =
-        `${item.description} ${item.categories.join(" ")} ${item.meta.classification}`.toLowerCase();
-      const score = tokens.reduce(
-        (sum, token) =>
-          sum + (title.includes(token) ? 3 : text.includes(token) ? 1 : 0),
-        0,
-      );
-      return {
-        name: item.name,
-        title: item.title,
-        description: item.description,
-        tags: item.meta.tags,
-        categories: item.categories,
-        score,
-      };
+  const results = catalog.items
+    .flatMap((item) => {
+      const names = item.meta.voices?.map((v) => v.exportName) ?? [
+        item.meta.exportName,
+      ];
+      const matches = names
+        .map((name) => match(item, name, filters, tokens))
+        .filter((m) => m !== undefined)
+        .sort((a, b) => b.score - a.score);
+      if (!matches.length) return [];
+      const { name, title, description, categories } = item;
+      const { score, matchReasons } = matches[0];
+      return [
+        {
+          name,
+          title,
+          description,
+          categories,
+          tags: soundFacets(item.meta).tags,
+          score,
+          matchReasons,
+          matchingExports: matches
+            .filter((m) => m.score === score)
+            .map((m) => m.exportName),
+        },
+      ];
     })
-    .filter((item) => !tokens.length || item.score > 0)
-    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "en"))
-    .slice(0, limit);
+    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "en"));
+
+  // Bind each continuation to the immutable revision, search and position.
+  const pageToken = (offset: number) =>
+    createHash("sha256")
+      .update(JSON.stringify([catalog.revision, query, filters, offset]))
+      .digest("base64url");
+  const offset = cursor
+    ? results.findIndex((_, index) => index > 0 && pageToken(index) === cursor)
+    : 0;
+  if (offset < 0)
+    throw new ToolError(
+      "invalid-cursor",
+      "This cursor does not match the current catalog search.",
+      "Restart the search without a cursor and reuse nextCursor with the same query and filters.",
+    );
+  return {
+    revision: catalog.revision,
+    total: results.length,
+    items: results.slice(offset, offset + limit),
+    nextCursor:
+      offset + limit < results.length ? pageToken(offset + limit) : null,
+  };
 }
 
 export function compatibility(item: CatalogItem, runtime: RuntimeInfo) {

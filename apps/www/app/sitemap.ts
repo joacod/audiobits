@@ -7,6 +7,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/catalog",
+    "/catalog/browse",
+    "/experiences",
     ...catalogEntries.map((entry) => entry.href),
     ...source.getPages().map((page) => page.url),
   ];

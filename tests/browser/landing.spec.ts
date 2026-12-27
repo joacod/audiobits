@@ -53,7 +53,8 @@ for (const [width, height] of [
     const nav = page.getByRole("navigation", { name: "Main navigation" });
     for (const [name, href] of [
       ["AudioBits", "/"],
-      ["Catalog", "/catalog"],
+      ["Experiences", "/experiences"],
+      ["Sounds", "/catalog"],
       ["Docs", "/docs"],
       ["GitHub", "https://github.com/joacod/audiobits"],
       ["npm", "https://www.npmjs.com/package/audiobits"],
@@ -72,13 +73,13 @@ for (const [width, height] of [
         );
       }
     }
-    await expect(nav.getByRole("link")).toHaveCount(5);
+    await expect(nav.getByRole("link")).toHaveCount(6);
     await expect(
       page.getByRole("link", { name: "Open lightsaber source" }),
-    ).toHaveAttribute("href", "/catalog/lightsaber");
+    ).toHaveAttribute("href", "/experiences/lightsaber");
     await expect(
       page.locator(".landing-experience").filter({ hasText: "Energy Charge" }),
-    ).toHaveAttribute("href", "/catalog/energy-charge");
+    ).toHaveAttribute("href", "/experiences/energy-charge");
     const experiences = catalogEntriesByCategory("experience")
       .filter((entry) => entry.slug !== "lightsaber")
       .slice(0, 6);
@@ -90,7 +91,7 @@ for (const [width, height] of [
     );
     await expect(
       page.locator(
-        '.landing-experience[href="/catalog/echo-probe"] .catalog-mark-pulse',
+        '.landing-experience[href="/experiences/echo-probe"] .catalog-mark-pulse',
       ),
     ).toBeVisible();
     for (const entry of experiences)

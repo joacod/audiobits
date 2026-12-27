@@ -20,7 +20,7 @@ beforeEach(() => {
   vi.stubGlobal(
     "window",
     Object.assign(new EventTarget(), {
-      location: new URL("https://example.test/catalog"),
+      location: new URL("https://example.test/experiences"),
       setTimeout,
       clearTimeout,
     }),
@@ -45,17 +45,17 @@ it("starts synchronously and transfers one engine and its disposal to the stage"
     dispose: vi.fn(async () => {}),
   };
   createAudio.mockReturnValue(audio);
-  prepareExperienceNavigationAudio("/catalog/lightsaber");
+  prepareExperienceNavigationAudio("/experiences/lightsaber");
   expect(audio.start).toHaveBeenCalledOnce();
-  prepareExperienceNavigationAudio("/catalog/lightsaber");
+  prepareExperienceNavigationAudio("/experiences/lightsaber");
   expect(takeExperienceAudio("lightsaber", null)).toBe(audio);
   expect(takeExperienceAudio("lightsaber", null)).toBeUndefined();
   window.dispatchEvent(new Event("pagehide"));
   await vi.runAllTimersAsync();
   expect(audio.dispose).not.toHaveBeenCalled();
   // Clicking the current stage's navigation link must not start another engine.
-  window.location.pathname = "/catalog/lightsaber";
-  prepareExperienceNavigationAudio("/catalog/lightsaber");
+  window.location.pathname = "/experiences/lightsaber";
+  prepareExperienceNavigationAudio("/experiences/lightsaber");
   expect(createAudio).toHaveBeenCalledOnce();
 });
 
@@ -65,11 +65,11 @@ it("disposes an unclaimed engine when navigation stalls or the page hides", asyn
     dispose: vi.fn(async () => {}),
   };
   createAudio.mockReturnValue(audio);
-  prepareExperienceNavigationAudio("/catalog/lightsaber");
+  prepareExperienceNavigationAudio("/experiences/lightsaber");
   await vi.runAllTimersAsync();
   expect(takeExperienceAudio("lightsaber", null)).toBeUndefined();
   expect(audio.dispose).toHaveBeenCalledOnce();
-  prepareExperienceNavigationAudio("/catalog/lightsaber");
+  prepareExperienceNavigationAudio("/experiences/lightsaber");
   Object.defineProperty(document, "hidden", { value: true });
   document.dispatchEvent(new Event("visibilitychange"));
   expect(takeExperienceAudio("lightsaber", null)).toBeUndefined();
@@ -88,12 +88,12 @@ it("discards failed warmup but leaves a claimed engine's failures to its host", 
     dispose: vi.fn(async () => {}),
   };
   createAudio.mockReturnValue(audio);
-  prepareExperienceNavigationAudio("/catalog/lightsaber");
+  prepareExperienceNavigationAudio("/experiences/lightsaber");
   fail(new Error("Denied"));
   await Promise.resolve();
   expect(audio.dispose).toHaveBeenCalledOnce();
   expect(takeExperienceAudio("lightsaber", null)).toBeUndefined();
-  prepareExperienceNavigationAudio("/catalog/lightsaber");
+  prepareExperienceNavigationAudio("/experiences/lightsaber");
   expect(takeExperienceAudio("lightsaber", null)).toBe(audio);
   fail(new Error("Denied after transfer"));
   await Promise.resolve();
@@ -110,8 +110,8 @@ it("replaces abandoned destinations and never transfers an engine to a different
     dispose: vi.fn(async () => {}),
   };
   createAudio.mockReturnValueOnce(blade).mockReturnValueOnce(charge);
-  prepareExperienceNavigationAudio("/catalog/lightsaber");
-  prepareExperienceNavigationAudio("/catalog/energy-charge");
+  prepareExperienceNavigationAudio("/experiences/lightsaber");
+  prepareExperienceNavigationAudio("/experiences/energy-charge");
   expect(blade.dispose).toHaveBeenCalledOnce();
   expect(takeExperienceAudio("reactive-thruster", null)).toBeUndefined();
   expect(charge.dispose).toHaveBeenCalledOnce();
@@ -123,7 +123,7 @@ it("disposes an unclaimed preparation when navigation switches to an unrelated v
     dispose: vi.fn(async () => {}),
   };
   createAudio.mockReturnValue(audio);
-  prepareExperienceNavigationAudio("/catalog/lightsaber");
+  prepareExperienceNavigationAudio("/experiences/lightsaber");
   prepareExperienceNavigationAudio("/docs");
   expect(audio.dispose).toHaveBeenCalledOnce();
   expect(takeExperienceAudio("lightsaber", null)).toBeUndefined();
@@ -137,7 +137,9 @@ it("prepares the landing lightsaber but ignores unrelated or external destinatio
   };
   createAudio.mockReturnValue(audio);
   prepareExperienceNavigationAudio("/docs");
-  prepareExperienceNavigationAudio("https://elsewhere.test/catalog/lightsaber");
+  prepareExperienceNavigationAudio(
+    "https://elsewhere.test/experiences/lightsaber",
+  );
   expect(createAudio).not.toHaveBeenCalled();
   prepareExperienceNavigationAudio("/");
   const surface = { dataset: {} } as HTMLElement;

@@ -47,7 +47,7 @@ test("groove mixes, copies current settings, stops and disposes", async ({
     .toBeGreaterThan(0.001);
   await page
     .getByRole("navigation", { name: "Breadcrumb" })
-    .getByRole("link", { name: "Catalog" })
+    .getByRole("link", { name: "Experiences" })
     .click();
   await expect
     .poll(async () => (await probe(page)).contexts)

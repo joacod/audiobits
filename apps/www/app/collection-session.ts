@@ -16,40 +16,63 @@ import type {
   Sound,
   Voice,
 } from "audiobits";
-import { parametersFor, soundKinds, sounds } from "../lib/gallery";
-import type { SoundKind } from "../lib/gallery";
+import { parametersFor, sounds } from "../lib/gallery";
 import { prepareAudioPlayback } from "../lib/audio-gestures";
 
-const defaults = () =>
-  Object.fromEntries(
-    soundKinds.map((kind) => [kind, parametersFor(sounds[kind])]),
-  ) as Record<SoundKind, Record<string, number>>;
+export type Preview = {
+  id: string;
+  recipe: Recipe;
+  settings?: { seed: number; parameters: Record<string, number> };
+  preset?: {
+    gainDb?: number;
+    pan?: number;
+    seed?: number;
+    parameters?: Record<string, number>;
+  };
+};
 
 const subscribeHydration = () => () => {};
 
-export function useCollectionSession(landing = false) {
-  const definitions = useRef<Partial<Record<SoundKind, Sound>>>({});
-  const voices = useRef<Partial<Record<SoundKind, Voice>>>({});
-  const seeds = useRef<Partial<Record<SoundKind, number | null>>>(
-    Object.fromEntries(soundKinds.map((kind) => [kind, 42])),
+export function useCollectionSession(queue?: readonly Preview[]) {
+  const definitions = useRef<Partial<Record<string, Sound>>>({});
+  const voices = useRef<Partial<Record<string, Voice>>>({});
+  const audition = !!queue;
+  const [entries] = useState<Record<string, Preview>>(() =>
+    Object.fromEntries(
+      (
+        queue ?? Object.entries(sounds).map(([id, recipe]) => ({ id, recipe }))
+      ).map((entry) => [entry.id, entry]),
+    ),
   );
+  const seeds = useRef<Record<string, number | null>>({});
+  const timer = useRef<number | undefined>(undefined);
   const audio = useRef<AudioEngine | null>(null);
   const request = useRef(0);
-  const soundRequests = useRef<Partial<Record<SoundKind, number>>>({});
+  const soundRequests = useRef<Partial<Record<string, number>>>({});
   const route = useRef<Bus | null>(null);
-  const [recipes, setRecipes] = useState(sounds);
-  const [controls, setControls] = useState(defaults);
-  const controlValues = useRef(controls);
-  const [playing, setPlaying] = useState<Partial<Record<SoundKind, string>>>(
-    {},
+  const [recipes, setRecipes] = useState<Record<string, Recipe>>(() =>
+    Object.fromEntries(
+      Object.values(entries).map(({ id, recipe }) => [id, recipe]),
+    ),
   );
+  const [controls, setControls] = useState(() =>
+    Object.fromEntries(
+      Object.values(entries).map(({ id, recipe, preset, settings }) => [
+        id,
+        parametersFor(recipe, settings?.parameters ?? preset?.parameters),
+      ]),
+    ),
+  );
+  const controlValues = useRef(controls);
+  const [previewRevision, setPreviewRevision] = useState(0);
+  const [playing, setPlaying] = useState<Partial<Record<string, string>>>({});
   const [volume, setVolume] = useState(0);
   const volumeValue = useRef(0);
   const [started, setStarted] = useState<AudioEngine | null>(null);
   const [state, setState] = useState<AudioState>("idle");
   const [error, setError] = useState("");
   const [muted, setMuted] = useState(false);
-  const [current, setCurrent] = useState<SoundKind | null>(null);
+  const [current, setCurrent] = useState<string | null>(null);
   const ready = useSyncExternalStore(
     subscribeHydration,
     () => true,
@@ -58,17 +81,20 @@ export function useCollectionSession(landing = false) {
 
   const stopAll = useCallback(() => {
     request.current++;
+    window.clearTimeout(timer.current);
     audio.current?.stopAll({ tails: "cut" });
     voices.current = {};
+    if (audition) {
+      for (const sound of Object.values(definitions.current)) sound?.dispose();
+      definitions.current = {};
+    }
     setPlaying({});
-  }, []);
+  }, [audition]);
   useEffect(() => {
     const requests = request;
     const engine = createAudio();
     audio.current = engine;
-    definitions.current = Object.fromEntries(
-      soundKinds.map((kind) => [kind, engine.sound(sounds[kind])]),
-    );
+
     const unsubscribe = engine.subscribe(setState);
     const hide = () => {
       if (document.hidden) {
@@ -76,9 +102,19 @@ export function useCollectionSession(landing = false) {
         void engine.suspend().catch(() => {});
       }
     };
+    const interrupt = () => stopAll();
+    const pageHide = (event: PageTransitionEvent) => {
+      stopAll();
+      if (!event.persisted) void engine.dispose().catch(() => {});
+    };
     document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", pageHide);
+    if (audition) window.addEventListener("blur", interrupt);
     return () => {
       document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", pageHide);
+      window.removeEventListener("blur", interrupt);
+      window.clearTimeout(timer.current);
       requests.current++;
       unsubscribe();
       route.current = null;
@@ -87,33 +123,39 @@ export function useCollectionSession(landing = false) {
       voices.current = {};
       void engine.dispose().catch(() => {});
     };
-  }, [stopAll]);
-  const resetControl = useCallback((kind: SoundKind) => {
-    const next = parametersFor(sounds[kind]);
-    controlValues.current = { ...controlValues.current, [kind]: next };
-    setControls(controlValues.current);
-  }, []);
+  }, [stopAll, audition]);
+  const resetControl = useCallback(
+    (kind: string) => {
+      const next = parametersFor(
+        entries[kind].recipe,
+        entries[kind].preset?.parameters,
+      );
+      controlValues.current = { ...controlValues.current, [kind]: next };
+      setControls(controlValues.current);
+    },
+    [entries],
+  );
   const applyRecipe = useCallback(
-    (kind: SoundKind, recipe: Recipe) => {
+    (kind: string, recipe: Recipe, parameters?: Record<string, number>) => {
       stopAll();
       setError("");
-      const next = audio.current?.sound(recipe);
       definitions.current[kind]?.dispose();
-      definitions.current[kind] = next;
+      delete definitions.current[kind];
+      setPreviewRevision((value) => value + 1);
       setRecipes((value) => ({ ...value, [kind]: recipe }));
       controlValues.current = {
         ...controlValues.current,
-        [kind]: parametersFor(recipe),
+        [kind]: parametersFor(recipe, parameters),
       };
       setControls(controlValues.current);
     },
     [stopAll],
   );
-  const setSeed = useCallback((kind: SoundKind, seed: number | null) => {
+  const setSeed = useCallback((kind: string, seed: number | null) => {
     seeds.current[kind] = seed;
   }, []);
 
-  function updateControl(kind: SoundKind, name: string, value: number) {
+  function updateControl(kind: string, name: string, value: number) {
     const next = { ...controlValues.current[kind], [name]: value };
     controlValues.current = { ...controlValues.current, [kind]: next };
     setControls(controlValues.current);
@@ -129,26 +171,29 @@ export function useCollectionSession(landing = false) {
       );
     }
   }
-  function stop(kind: SoundKind) {
+  function stop(kind: string) {
     soundRequests.current[kind] = (soundRequests.current[kind] ?? 0) + 1;
     voices.current[kind]?.stop();
     delete voices.current[kind];
     setPlaying((value) => ({ ...value, [kind]: "stopped" }));
   }
-  async function play(kind: SoundKind) {
+  async function play(kind: string, repeat = false) {
     const engine = audio.current;
-    const definition = definitions.current[kind];
     if (document.hidden) return;
-    if (!engine || !definition) {
+    if (!engine) {
       setError("Audio is still loading. Retry Play.");
       return;
     }
-    const seed = seeds.current[kind];
+    const preset = entries[kind].preset;
+    const seed =
+      seeds.current[kind] === undefined
+        ? (entries[kind].settings?.seed ?? preset?.seed ?? 42)
+        : seeds.current[kind];
     if (seed == null) {
       setError("Enter a valid seed before Play.");
       return;
     }
-    const sustained = definition.recipe.kind === "sustained";
+    const sustained = recipes[kind].kind === "sustained";
     if (sustained && voices.current[kind]?.state === "active") return;
     const token = request.current;
     const soundToken = soundRequests.current[kind] ?? 0;
@@ -171,26 +216,52 @@ export function useCollectionSession(landing = false) {
       }
       setStarted(engine);
       setCurrent(kind);
-      if (landing) engine.stopAll({ tails: "cut" });
-      const voice = definition.play({
-        seed,
-        bus: route.current,
-        parameters: controlValues.current[kind],
-      });
-      voices.current[kind] = voice;
-      setPlaying((value) => ({
-        ...value,
-        [kind]: sustained ? "running" : "playing",
-      }));
-      void voice.ended.then(() => {
-        if (audio.current === engine && voices.current[kind] === voice) {
-          delete voices.current[kind];
-          setPlaying((value) => ({
-            ...value,
-            [kind]: sustained ? "stopped" : "ready",
-          }));
-        }
-      });
+      const definition = (definitions.current[kind] ??= engine.sound(
+        recipes[kind],
+      ));
+      let remaining = repeat ? 3 : 1;
+      const trigger = () => {
+        if (token !== request.current || document.hidden) return;
+        const voice = definition.play({
+          ...(preset?.gainDb !== undefined && { gainDb: preset.gainDb }),
+          ...(preset?.pan !== undefined && { pan: preset.pan }),
+          seed,
+          bus: route.current!,
+          parameters: controlValues.current[kind],
+        });
+        voices.current[kind] = voice;
+        setPreviewRevision((value) => value + 1);
+        setPlaying((value) => ({
+          ...value,
+          [kind]: sustained ? "running" : "playing",
+        }));
+        if (audition && sustained)
+          timer.current = window.setTimeout(() => voice.stop(), 2000);
+        void voice.ended.then(() => {
+          if (audio.current === engine && voices.current[kind] === voice) {
+            window.clearTimeout(timer.current);
+            if (--remaining > 0) {
+              timer.current = window.setTimeout(() => {
+                try {
+                  trigger();
+                } catch (cause) {
+                  stopAll();
+                  setError(
+                    cause instanceof Error ? cause.message : "Playback failed.",
+                  );
+                }
+              }, 180);
+              return;
+            }
+            delete voices.current[kind];
+            setPlaying((value) => ({
+              ...value,
+              [kind]: sustained ? "stopped" : "ready",
+            }));
+          }
+        });
+      };
+      trigger();
     } catch (cause) {
       if (audio.current === engine && token === request.current) {
         setPlaying((value) => ({
@@ -223,6 +294,7 @@ export function useCollectionSession(landing = false) {
 
   return {
     ready,
+    previewRevision,
     recipes,
     controls,
     playing,

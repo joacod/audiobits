@@ -27,7 +27,29 @@ test("external Skill runs all tools without server dependencies and uses the exp
     ["--project", external.consumer],
   );
   try {
-    expect((await connection.client.listTools()).tools).toHaveLength(5);
+    const { tools } = await connection.client.listTools();
+    expect(tools).toHaveLength(5);
+    expect(tools.every((tool) => tool.outputSchema?.type === "object")).toBe(
+      true,
+    );
+    const toggle = await call(connection.client, "search_catalog", {
+      role: "toggle",
+      material: "plastic",
+      tags: ["switch"],
+    });
+    expect(toggle.data.items).toMatchObject([
+      { name: "tactile-click", matchingExports: ["tactileClick"] },
+    ]);
+    const byExport = await call(connection.client, "search_catalog", {
+      query: "woodEcho",
+    });
+    expect(byExport.data.items).toMatchObject([
+      {
+        name: "echo-probe",
+        matchingExports: ["woodEcho"],
+        matchReasons: ["export=woodecho"],
+      },
+    ]);
     expect(await readdir(resolve(external.consumer, "node_modules"))).toEqual([
       ".package-lock.json",
       "audiobits",

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CatalogLayout } from "./catalog-layout";
 import { ExperienceLink } from "./experience-link";
-import { catalogEntries } from "../lib/catalog";
+import { catalogEntriesByCategory, catalogGroups } from "../lib/catalog";
 import type { CatalogEntry } from "../lib/catalog";
 
 // Shared catalog frame. The child owns the interactive stage and its audio.
@@ -14,7 +14,7 @@ export function CatalogDetail({
   children: ReactNode;
 }) {
   return (
-    <CatalogLayout>
+    <CatalogLayout entry={entry}>
       <CatalogEntryHeader entry={entry} />
       <div
         className="catalog-bench"
@@ -29,12 +29,13 @@ export function CatalogDetail({
 }
 
 function CatalogEntryHeader({ entry }: { entry: CatalogEntry }) {
+  const group = catalogGroups[entry.category];
   return (
     <header className="catalog-entry-header" data-family={entry.preview.family}>
       <nav className="catalog-breadcrumb" aria-label="Breadcrumb">
         <ol>
           <li>
-            <Link href="/catalog">Catalog</Link>
+            <Link href={group.href}>{group.title}</Link>
           </li>
           <li>
             <span aria-hidden="true">/</span>
@@ -49,6 +50,7 @@ function CatalogEntryHeader({ entry }: { entry: CatalogEntry }) {
 }
 
 function CatalogPagination({ entry }: { entry: CatalogEntry }) {
+  const catalogEntries = catalogEntriesByCategory(entry.category);
   const index = catalogEntries.findIndex((item) => item.slug === entry.slug);
   const previous = catalogEntries[index - 1];
   const next = catalogEntries[index + 1];

@@ -36,7 +36,7 @@ test("one pulse reveals the room and naturally returns to silence and darkness",
   await expect.poll(async () => (await probe(page)).ownedSources).toBe(0);
   await expect(stage).toHaveAttribute("data-visible-surfaces", "");
   await page
-    .getByRole("link", { name: "Catalog", exact: true })
+    .getByRole("link", { name: "Experiences", exact: true })
     .first()
     .click();
   await expect

@@ -124,7 +124,7 @@ export async function instrument(
     });
   }, activation);
   await page.goto(
-    `http://127.0.0.1:3100${route.startsWith("/") ? route : `/catalog/${route}`}`,
+    `http://127.0.0.1:3100${route.startsWith("/") ? route : `/experiences/${route}`}`,
   );
 }
 export const probe = (page: Page) =>
@@ -156,7 +156,7 @@ export async function dragThruster(page: Page) {
   return box;
 }
 
-/** The same direct hold drives the landing and catalog Lightsaber stage. */
+/** The same direct hold drives the landing and standalone Lightsaber stage. */
 export async function holdLightsaber(page: Page) {
   const pad = page.getByRole("group", {
     name: "Lightsaber stage",

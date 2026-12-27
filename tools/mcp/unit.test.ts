@@ -11,31 +11,59 @@ import {
   sourceUrl,
   MAX_SOURCE_BYTES,
 } from "./catalog.js";
-import type { RuntimeInfo } from "./contracts.js";
+import { briefContract, searchInput, type RuntimeInfo } from "./contracts.js";
+import { soundFacets } from "./facets.js";
 import registry from "../../registry.json" with { type: "json" };
 
 test("offline metadata and intent search derive from registry fields", () => {
+  const search = (query: string, category?: string) =>
+    searchCatalog(searchInput.parse({ query, category })).items;
   expect(catalog.items).toHaveLength(registry.items.length);
-  expect(
-    searchCatalog("lightsaber ignite spark retract", "experience")[0].name,
-  ).toBe("lightsaber");
-  expect(searchCatalog("soft completed action")[0].name).toBe("confirmation");
-  expect(searchCatalog("living move release", "experience")[0].name).toBe(
+  expect(search("lightsaber ignite spark retract", "experience")[0].name).toBe(
+    "lightsaber",
+  );
+  expect(search("soft completed action")[0].name).toBe("confirmation");
+  expect(search("living move release", "experience")[0].name).toBe(
     "reactive-thruster",
   );
+  const first = searchCatalog(searchInput.parse({ category: "recipe" }));
+  expect(first.nextCursor).toBeTruthy();
+  const second = searchCatalog(
+    searchInput.parse({ category: "recipe", cursor: first.nextCursor }),
+  );
   expect(
-    searchCatalog("", "recipe", catalog.items.length)
-      .map((item) => item.name)
-      .sort(),
+    [...first.items, ...second.items].map((item) => item.name).sort(),
   ).toEqual(
     registry.items
       .filter((item) => item.meta.classification === "recipe")
       .map((item) => item.name)
       .sort(),
   );
-  expect(searchCatalog("nothing-matches-this")).toEqual([]);
+  expect(search("nothing-matches-this")).toEqual([]);
   expect(() => itemByName("unknown")).toThrow();
   expect(JSON.stringify(catalog)).not.toContain("import { defineSound");
+});
+
+test("briefs bound targets and keep optional edition and CatID together", () => {
+  const { meta } = itemByName("confirmation");
+  const ucs = { version: "fixture", catId: "TEST" };
+  const brief = { ...meta.brief, taxonomy: { ...meta.brief.taxonomy, ucs } };
+  expect(
+    soundFacets({ ...meta, brief: briefContract.parse(brief) }).ucs,
+  ).toEqual(ucs);
+  expect(() =>
+    briefContract.parse({
+      ...brief,
+      taxonomy: { ...brief.taxonomy, ucs: { catId: "TEST" } },
+    }),
+  ).toThrow();
+  expect(() =>
+    briefContract.parse({
+      ...brief,
+      timbre: { ...brief.timbre, brightness: 101 },
+    }),
+  ).toThrow();
+  expect(() => briefContract.parse({ ...brief, notes: "extra" })).toThrow();
 });
 
 test("compatibility reports schema and every missing capability without inference", () => {

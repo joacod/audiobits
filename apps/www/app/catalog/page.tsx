@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { CatalogPage } from "../catalog-page";
 
 export const metadata: Metadata = {
-  title: "Catalog",
+  title: "Sounds",
   description:
-    "Browse interactive experiences and catalog sounds. Play a recipe, then open its workbench or the full example.",
+    "Preview individual sounds, adjust their parameters and copy the recipes into your project.",
   alternates: { canonical: "/catalog" },
 };
 
 export default function Page() {
-  return <CatalogPage />;
+  return <CatalogPage category="bundled" />;
 }

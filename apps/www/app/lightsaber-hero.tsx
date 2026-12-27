@@ -48,11 +48,11 @@ export function LightsaberHero() {
           Made with code. Played by you.
         </p>
         <div className="landing-links lightsaber-links">
-          <ExperienceLink href="/catalog/lightsaber">
+          <ExperienceLink href="/experiences/lightsaber">
             Open lightsaber source <ArrowIcon />
           </ExperienceLink>
           <ExperienceLink href="/catalog">
-            Explore the catalog <ArrowIcon />
+            Explore sounds <ArrowIcon />
           </ExperienceLink>
         </div>
       </div>

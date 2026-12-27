@@ -70,7 +70,7 @@ test("showcase pointer, release and navigation own their lifecycle", async ({
   await dragThruster(page);
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Catalog", exact: true })
+    .getByRole("link", { name: "Sounds", exact: true })
     .focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("http://127.0.0.1:3100/catalog");
@@ -229,14 +229,14 @@ test("discovery links, narrow touch input and reduced motion remain usable", asy
   });
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Catalog", exact: true })
+    .getByRole("link", { name: "Experiences", exact: true })
     .click();
-  await expect(page).toHaveURL("http://127.0.0.1:3100/catalog");
+  await expect(page).toHaveURL("http://127.0.0.1:3100/experiences");
   await expect(
     page.getByRole("link", { name: "Open reactive thruster", exact: true }),
   ).toBeVisible();
   await page.goto("http://127.0.0.1:3100");
   await expect(
     page.getByRole("link", { name: "Open lightsaber source", exact: true }),
-  ).toHaveAttribute("href", "/catalog/lightsaber");
+  ).toHaveAttribute("href", "/experiences/lightsaber");
 });

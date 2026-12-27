@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import registry from "../../registry.json" with { type: "json" };
 import { fixture, protocolClient, call } from "./fixtures.js";
 
 let external: Awaited<ReturnType<typeof fixture>>;
@@ -42,6 +43,28 @@ test("actual SDK client initializes stdio and discovers precisely five tools", a
     "search_catalog",
     "validate_recipe",
   ]);
+  for (const tool of tools.tools) {
+    expect(tool.outputSchema).toMatchObject({
+      type: "object",
+      anyOf: expect.arrayContaining([
+        expect.objectContaining({
+          required: ["diagnostic"],
+          additionalProperties: false,
+          properties: {
+            diagnostic: expect.objectContaining({
+              required: ["code", "message", "action"],
+              additionalProperties: false,
+            }),
+          },
+        }),
+      ]),
+    });
+    for (const branch of tool.outputSchema!.anyOf as object[])
+      expect(branch).toMatchObject({
+        type: "object",
+        additionalProperties: false,
+      });
+  }
   expect(connection.stderr()).toBe("");
 });
 
@@ -64,6 +87,14 @@ test("cwd and explicit resolution use packed external ESM exports", async () => 
     projectPath: external.consumer,
   });
   expect(explicit.data).toEqual(inspected.data);
+  const compact = await call(connection.client, "inspect_project", {
+    compact: true,
+  });
+  expect(compact.data).toEqual({
+    version: external.version,
+    capabilities: inspected.data.capabilities,
+    diagnostics: inspected.data.diagnostics,
+  });
 });
 
 test("packed validateRecipe returns structural, semantic and resource issues", async () => {
@@ -102,6 +133,83 @@ test("packed validateRecipe returns structural, semantic and resource issues", a
   ).toBe(true);
 });
 
+test("offline pages cover every install and reject invalid or reused cursors across searches", async () => {
+  const names: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await call(connection.client, "search_catalog", {
+      cursor,
+      limit: 7,
+    });
+    expect(page.error).toBe(false);
+    expect(page.data.total).toBe(registry.items.length);
+    expect(page.data.items.length).toBeLessThanOrEqual(7);
+    names.push(...page.data.items.map((item: { name: string }) => item.name));
+    expect(names.length).toBeLessThanOrEqual(registry.items.length);
+    cursor = page.data.nextCursor;
+    if (names.length === 7) {
+      for (const args of [
+        { cursor, query: "click" },
+        { cursor, role: "echo" },
+        { cursor: "broken" },
+      ]) {
+        const invalid = await call(connection.client, "search_catalog", args);
+        expect(invalid.error).toBe(true);
+        expect(invalid.response.structuredContent).toEqual(invalid.data);
+        expect(invalid.data.diagnostic).toMatchObject({
+          code: "invalid-cursor",
+          message: expect.any(String),
+          action: expect.any(String),
+        });
+      }
+    }
+  } while (cursor);
+  expect(cursor).toBeNull();
+  expect(names.length).toBeGreaterThan(10);
+  expect(names).toEqual(
+    registry.items
+      .map((item) => item.name)
+      .sort((a, b) => a.localeCompare(b, "en")),
+  );
+});
+
+test("facets and reasons describe a single matching export within an install", async () => {
+  const filters = {
+    category: "foley",
+    role: "echo",
+    domain: "solid",
+    material: "wood",
+    kind: "one-shot",
+    tags: ["sonar", "pulse"],
+    timbre: "warmth",
+  };
+  const found = await call(connection.client, "search_catalog", filters);
+  expect(found.response.structuredContent).toEqual(found.data);
+  expect(found.data.items).toMatchObject([
+    {
+      name: "echo-probe",
+      matchingExports: ["woodEcho"],
+      matchReasons: expect.arrayContaining([
+        "material=wood",
+        "role=echo",
+        "timbre=warmth",
+      ]),
+    },
+  ]);
+  for (const override of [
+    { material: "glass" },
+    { kind: "sustained" },
+    { tags: ["sonar", "toggle"] },
+    { ucs: { version: "fixture", catId: "TEST" } },
+  ]) {
+    const empty = await call(connection.client, "search_catalog", {
+      ...filters,
+      ...override,
+    });
+    expect(empty.data).toMatchObject({ items: [], total: 0, nextCursor: null });
+  }
+});
+
 test("offline search, metadata and compatibility need no GitHub access", async () => {
   const found = await call(connection.client, "search_catalog", {
     query: "soft completed action",
@@ -113,6 +221,18 @@ test("offline search, metadata and compatibility need no GitHub access", async (
   expect(item.data.sources).toBeUndefined();
   expect(item.data.installation.install).toContain(`#${found.data.revision}`);
   expect(item.data.files[0].sha256).toMatch(/^[a-f0-9]{64}$/);
+  const source = await call(connection.client, "get_catalog_item", {
+    name: "confirmation",
+    projectPath: resolve("."),
+    sourcePaths: [item.data.files[0].path],
+  });
+  expect(source.data.sources).toMatchObject([
+    {
+      origin: "local",
+      sha256: item.data.files[0].sha256,
+      content: expect.stringContaining("export const confirmation"),
+    },
+  ]);
   expect(
     (
       await call(connection.client, "check_compatibility", {
@@ -161,6 +281,8 @@ test("malformed requests and tool errors recover without corrupting stdio", asyn
   for (const [name, args] of [
     ["inspect_project", { projectPath: 42 }],
     ["search_catalog", { limit: -1 }],
+    ["search_catalog", { limit: 11 }],
+    ["search_catalog", { ucs: { catId: "TEST" } }],
     ["search_catalog", { unexpected: true }],
     ["get_catalog_item", { name: "../LICENSE" }],
     ["validate_recipe", {}],
@@ -351,5 +473,164 @@ test("EOF cancels an active installed runtime worker and exits cleanly", async (
   } finally {
     if (child.exitCode === null) child.kill("SIGKILL");
     await writeFile(entry, original);
+  }
+});
+
+const analysis = "analyze_recipe_acoustics";
+async function withRenderer(path: string) {
+  return protocolClient(external.consumer, true, undefined, [
+    "--renderer",
+    path,
+  ]);
+}
+
+test("absent or protocol-incompatible renderer preserves the five offline tools", async () => {
+  const path = resolve(external.directory, "missing-renderer.mjs");
+  for (const code of ["renderer-unavailable", "renderer-protocol"]) {
+    if (code === "renderer-protocol")
+      await writeFile(path, "console.log(JSON.stringify({protocol:999}))");
+    const session = await withRenderer(path);
+    try {
+      expect((await session.client.listTools()).tools).toHaveLength(5);
+      expect(JSON.parse(session.stderr()).code).toBe(code);
+      expect(
+        (await call(session.client, "validate_recipe", { recipe })).data
+          .validation.ok,
+      ).toBe(true);
+    } finally {
+      await session.client.close();
+    }
+  }
+});
+
+// Synthetic renderer for protocol failures. The browser suite measures the
+// actual signal independently of the offline Node-only MCP checks.
+async function rendererFixture(name: string, version = external.version) {
+  const path = resolve(external.directory, name + ".mjs");
+  const marker = path + ".pid";
+  const identity = {
+    protocol: 1,
+    runtimeVersion: version,
+    schemaVersion: 1,
+    renderer: "Chromium OfflineAudioContext",
+    rendererVersion: "1.2.3.4",
+  };
+  await writeFile(
+    path,
+    `
+    import {writeFileSync} from "node:fs";
+    let text="";
+    for await(const chunk of process.stdin) text+=chunk;
+    const {runtimeVersion,seed,sampleRate,parameters}=JSON.parse(text);
+    const info=${JSON.stringify(identity)};
+    if(!runtimeVersion) console.log(JSON.stringify(info));
+    else if(seed===1){
+      writeFileSync(${JSON.stringify(marker)},String(process.pid));
+      setInterval(()=>{},1000);
+    }else{
+      const output={...info,parameters,sampleRate,seed,masterGainDb:-12,gainDb:0,pan:0,gateSeconds:0.1,renderSeconds:0.14,truncated:false,peakDbfs:null,silence:true,dc:0,clipping:false,spectrum:null,kWeightedEnergyProxy:0,onsetSeconds:null,attackSeconds:null,activeSeconds:null,tailSeconds:null,warnings:["silence"]};
+      if(seed===2) output.unexpected=true;
+      if(seed===3) output.warnings=["unknown"];
+      if(seed===4) output.seed=5;
+      console.log(JSON.stringify(output));
+    }`,
+  );
+  return { path, marker };
+}
+
+test("opt-in renderer validates the installed version, inputs and strict results", async () => {
+  const mismatch = await rendererFixture(
+    "mismatch",
+    external.version + "-other",
+  );
+  const other = await withRenderer(mismatch.path);
+  try {
+    const error = await call(other.client, analysis, { recipe });
+    expect(error.data.diagnostic.code).toBe("renderer-mismatch");
+    expect(error.response.structuredContent).toEqual(error.data);
+  } finally {
+    await other.client.close();
+  }
+  const { path } = await rendererFixture("valid");
+  const session = await withRenderer(path);
+  try {
+    const { client } = session;
+    const tool = (await client.listTools()).tools.find(
+      (t) => t.name === analysis,
+    );
+    expect(tool?.inputSchema.additionalProperties).toBe(false);
+    expect(tool?.outputSchema?.anyOf).toMatchObject([
+      { additionalProperties: false },
+      { additionalProperties: false },
+    ]);
+    const valid = await call(client, analysis, { recipe });
+    expect(valid.error).toBe(false);
+    expect(valid.data).toMatchObject({
+      seed: 42,
+      sampleRate: 48000,
+      runtimeVersion: external.version,
+      peakDbfs: null,
+      warnings: ["silence"],
+    });
+    expect(valid.response.structuredContent).toEqual(valid.data);
+    for (const seed of [2, 3, 4]) {
+      const invalid = await call(client, analysis, { recipe, seed });
+      expect(invalid.error).toBe(true);
+      expect(invalid.data.diagnostic.code).toBe("renderer-protocol");
+      expect(invalid.response.structuredContent).toEqual(invalid.data);
+    }
+    expect(
+      (await call(client, analysis, { recipe: {} })).data.diagnostic.code,
+    ).toBe("invalid-recipe");
+    expect(
+      (await call(client, analysis, { recipe, parameters: { unknown: 0 } }))
+        .data.diagnostic.code,
+    ).toBe("invalid-control");
+    expect(
+      (await call(client, analysis, { recipe, projectPath: external.missing }))
+        .data.diagnostic.code,
+    ).toBe("runtime-missing");
+    expect(session.stderr()).toBe("");
+  } finally {
+    await session.client.close();
+  }
+});
+
+test("timeout and MCP cancellation stop active renderer processes and permit recovery", async () => {
+  for (const cancel of [true, false]) {
+    const { path, marker } = await rendererFixture(
+      cancel ? "cancel" : "timeout",
+    );
+    const { client } = await withRenderer(path);
+    const controller = new AbortController();
+    try {
+      const pending = client.callTool(
+        { name: analysis, arguments: { recipe, seed: 1 } },
+        { signal: controller.signal },
+      );
+      await expect.poll(() => readFile(marker, "utf8")).toMatch(/^\d+$/);
+      const pid = Number(await readFile(marker, "utf8"));
+      if (cancel) {
+        controller.abort();
+        await expect(pending).rejects.toThrow();
+      } else {
+        expect((await pending).structuredContent).toMatchObject({
+          diagnostic: { code: "renderer-timeout" },
+        });
+      }
+      await expect
+        .poll(() => {
+          try {
+            process.kill(pid, 0);
+            return true;
+          } catch {
+            return false;
+          }
+        })
+        .toBe(false);
+      expect((await call(client, analysis, { recipe })).error).toBe(false);
+    } finally {
+      await client.close();
+    }
   }
 });

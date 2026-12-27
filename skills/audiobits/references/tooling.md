@@ -39,6 +39,26 @@ cannot establish that a sound is convincing, cinematic or enjoyable. Report
 what was measured, what was heard and what remains unverified. A simple cue
 does not need a comparison harness or a formal sound-design report.
 
+## Report evidence
+
+Compare the result with the [brief](sound-brief.md). Record the definition,
+runtime, seed, control values, gain and overlap for a reproducible comparison.
+Keep the following claims separate and mark missing checks as unverified.
+
+- **Validation** covers installed imports, supported fields, JSON round trips
+  and bounds. Try joint extremes where controls interact.
+- **Offline signal** requires a render. Give renderer, version, sample rate,
+  window including tails and measured results. A live mono analyser can miss
+  transients or channel peaks. Label its readings as estimates.
+- **Browser behavior** covers the actual activation, update, cancellation,
+  Stop and disposal path. Report browser and any simulated conditions.
+- **Human listening** records who listened, playback setup, matched levels,
+  repetition rate and observed tradeoffs. Leave preference open until heard.
+
+In the AudioBits checkout, `pnpm test:consumers` verifies installed catalog
+and Skill examples against the packed runtime. `pnpm test:package` checks
+the package artifact. External projects use their own checks.
+
 ## Optional AudioBits MCP
 
 The single official Skill includes `scripts/mcp.mjs`, a self-contained local
@@ -60,10 +80,22 @@ continue with public exports, installed metadata and the commands in [catalog](c
 | Tool                  | Use                                                             |
 | --------------------- | --------------------------------------------------------------- |
 | `inspect_project`     | Installed runtime version, schema, capabilities and diagnostics |
-| `search_catalog`      | Offline catalog discovery by query/category                     |
+| `search_catalog`      | Ranked offline discovery with facets and cursor pagination      |
 | `get_catalog_item`    | Item metadata, declared source manifest and install commands    |
 | `validate_recipe`     | JSON recipe validation with the installed runtime               |
 | `check_compatibility` | Catalog requirements compared with installed capabilities       |
+
+A sixth tool, `analyze_recipe_acoustics`, requires an explicitly configured
+local renderer. Only use it when listed. Supply JSON `recipe`, optional
+`projectPath`, `parameters`, `seed` and `sampleRate`. Check the reported
+versions, settings, window, `truncated` and warnings. A success describes one
+offline voice. Live behavior and listening still need separate verification.
+The host can append `--renderer` and the absolute path to a trusted, prepared
+AudioBits checkout's `scripts/render-acoustics.mjs` at server launch. This
+executes local code and requires local Chromium and matching runtime versions.
+The Skill includes no browser or renderer. Skip unavailable analysis and
+report the gap. Never install a renderer automatically or import private
+compiler modules into a consumer.
 
 Inspect actual tool schemas before calling. Runtime tools accept `projectPath`,
 which overrides the launch default. Select the root with `package.json` and
@@ -80,6 +112,19 @@ recipe separately. For `validate_recipe` failures, use each issue's `code`,
 revalidate. Do not infer support from schema version alone or discard effect
 settings to make validation pass. The same checks work through installed public
 exports without MCP.
+
+For a quick check, pass `{"compact": true}` to `inspect_project` if supported.
+This keeps diagnostics and capabilities while omitting local paths and the
+schema document. For a tool error, read `diagnostic.code`, `message` and
+`action`. Check `validation.ok` and `compatible` separately on successful calls.
+
+Use `search_catalog` with `{"role":"toggle","material":"plastic","tags":["switch"]}`
+to find `tactile-click`. Combine `query` with `category` (registry or functional),
+`domain`, `kind`, `role`, `material`, `tags` (all required), `timbre` (an attribute
+rated at least 60 of 100) or `ucs` (both `version` and `catId`). Read
+`matchReasons` and `matchingExports` before requesting the parent item.
+Repeat the same search with `nextCursor` as `cursor` until null. The default
+and maximum page size is ten. Restart without a cursor if the revision changes.
 
 Catalog search and metadata are offline. Only explicit `sourcePaths` on
 `get_catalog_item` may fetch declared, size-limited, hash-verified public GitHub

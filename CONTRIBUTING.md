@@ -57,7 +57,7 @@ your change:
 
 - Runtime or recipe changes: focused unit tests with `pnpm exec vitest run <test-file>`
   and affected Chromium checks.
-- Catalog entries or installed examples: `pnpm test:package`.
+- Run `pnpm test:consumers` for catalog entries or installed examples.
 - Website behavior: typechecking, a site build, and affected Chromium tests.
 
 Use [verification by task](docs/development.md#verification-by-task) for commands

@@ -1,3 +1,6 @@
+import { offlineRenderer } from "../../scripts/acoustics";
+import { controlStates } from "../../scripts/control-states";
+import manifest from "../../packages/audiobits/package.json" with { type: "json" };
 import { requireOfflineCheckpoints } from "./offline-capabilities";
 import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
@@ -211,4 +214,93 @@ test("independent detune preserves contours, neutral sound, smooth retargeting a
   expect(result.fallbackDifference).toBeLessThan(1e-6);
   expect(result.audibleDifference).toBeGreaterThan(0.01);
   expect(result.tailEnergy).toBeGreaterThan(0.001);
+});
+
+// The aggregate runtime checks do not exercise the per-state analysis report.
+test("offline reports cover control combinations, seeded noise and scheduled tails", async ({
+  browser,
+  page,
+}) => {
+  const render = await offlineRenderer(page, browser.version());
+  const recipe = {
+    schemaVersion: 1,
+    kind: "one-shot",
+    duration: 0.2,
+    parameters: {
+      pitch: { min: 0, max: 1, default: 0.4, mode: "play" },
+      level: { min: 0, max: 1, default: 0.5, mode: "play" },
+    },
+    layers: [
+      {
+        id: "tone",
+        source: {
+          type: "oscillator",
+          waveform: "sine",
+          frequency: { control: "pitch", range: [100, 5000], scale: "linear" },
+        },
+        gainDb: { control: "level", range: [-24, -6], scale: "linear" },
+        envelope: { attack: 0.04, decay: 0, sustain: 1, release: 0.05 },
+      },
+    ],
+  } as const;
+  const states = controlStates(recipe);
+  expect(states).toHaveLength(9);
+  for (const parameters of states) {
+    const result = await render({ recipe, parameters, sampleRate: 44100 });
+    const { pitch, level } = result.parameters;
+    expect(result.rendererVersion).toBe(browser.version());
+    expect(result.runtimeVersion).toBe(manifest.version);
+    expect(result.parameters).toEqual({
+      pitch: 0.4,
+      level: 0.5,
+      ...parameters,
+    });
+    expect(result.spectrum!.centroidHz).toBeCloseTo(100 + 4900 * pitch, 0);
+    expect(result.peakDbfs).toBeCloseTo(-12 - 3.01 - 24 + 18 * level, 1);
+    expect(result.attackSeconds).toBeCloseTo(0.036, 2);
+    expect(result.renderSeconds).toBeCloseTo(0.25 + 512 / 44100, 5);
+    // The final 5 ms output fade multiplies the linear release. The last
+    // above-threshold sample lies within half a sine period of crossing.
+    const ratio = 0.001 / 10 ** (result.peakDbfs! / 20);
+    const crossing = 0.05 - Math.sqrt(ratio * 0.05 * 0.005);
+    expect(result.tailSeconds).toBeLessThanOrEqual(crossing + 1 / 44100);
+    expect(result.tailSeconds).toBeGreaterThan(
+      crossing - 0.5 / (100 + 4900 * pitch) - 1 / 44100,
+    );
+    expect(result.warnings).toEqual([]);
+  }
+  const noise = {
+    schemaVersion: 1,
+    kind: "sustained",
+    layers: [
+      {
+        ...recipe.layers[0],
+        gainDb: -6,
+        source: { type: "noise", color: "white" },
+      },
+    ],
+  };
+  const a = await render({ recipe: noise, seed: 0 });
+  const replay = await render({ recipe: noise, seed: 0 });
+  const b = await render({ recipe: noise, seed: 0xffffffff });
+  expect(a.spectrum!.centroidHz).toBeCloseTo(replay.spectrum!.centroidHz, 3);
+  expect(a.peakDbfs).toBeCloseTo(replay.peakDbfs!, 5);
+  expect(a.spectrum!.centroidHz).not.toBeCloseTo(b.spectrum!.centroidHz, 3);
+  expect(a.spectrum!.spreadHz).toBeGreaterThan(6000);
+  expect(a.spectrum!.flatness).toBeGreaterThan(0.9);
+  // Sustained Stop fades the envelope and output together.
+  const threshold = 0.05 * (1 - Math.sqrt(0.001 / 10 ** (a.peakDbfs! / 20)));
+  expect(a.tailSeconds).toBeCloseTo(threshold, 3);
+  const delay = { type: "delay", time: 0.2, mix: 0.5 };
+  const wet = await render({ recipe: { ...noise, effects: [delay] } });
+  expect(wet.tailSeconds).toBeCloseTo(0.25, 2);
+  expect(wet.truncated).toBe(false);
+  const long = await render({
+    recipe: { ...noise, effects: [{ ...delay, time: 1, feedback: 0.8 }] },
+  });
+  expect(long.renderSeconds).toBe(12);
+  expect(long.warnings).toContain("window-limit");
+  await expect(render({ recipe, parameters: { pitch: 2 } })).rejects.toThrow(
+    /control/,
+  );
 });

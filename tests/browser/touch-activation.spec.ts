@@ -184,7 +184,7 @@ test("lightsaber navigation prepares audio for the first held touch @required", 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await instrument(page, "normal", "/catalog");
+  await instrument(page, "normal", "/experiences");
   expect((await probe(page)).contexts).toEqual([]);
   const link = page.getByRole("link", { name: "Open lightsaber", exact: true });
   await link.scrollIntoViewIfNeeded();
@@ -226,7 +226,7 @@ test("lightsaber navigation prepares audio for the first held touch @required", 
   await expect(pad).toHaveAttribute("data-state", "stopped");
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Catalog", exact: true })
+    .getByRole("link", { name: "Experiences", exact: true })
     .click();
   await expect
     .poll(async () => (await probe(page)).contexts)

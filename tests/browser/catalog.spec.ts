@@ -1,9 +1,14 @@
 import { instrument, probe } from "./experience-probe";
 import { expect, test, type Page, type Response } from "@playwright/test";
-import { catalogEntries, catalogGroups } from "../../apps/www/lib/catalog";
+import {
+  catalogEntries,
+  catalogEntriesByCategory,
+  catalogGroups,
+} from "../../apps/www/lib/catalog";
 
 const home = "http://127.0.0.1:3100";
-const catalog = `${home}/catalog`;
+const sounds = catalogEntriesByCategory("bundled");
+const experiences = catalogEntriesByCategory("experience");
 
 async function expectClosed(page: Page) {
   await expect
@@ -28,7 +33,10 @@ test("representative card hit areas navigate with non-wrapping Previous/Next bou
     catalogEntries.at(-1)!,
   ];
   for (const entry of representatives) {
-    const index = catalogEntries.indexOf(entry);
+    const group = catalogGroups[entry.category];
+    const catalog = home + group.href;
+    const entries = catalogEntriesByCategory(entry.category);
+    const index = entries.indexOf(entry);
     await page.goto(catalog);
     const card = page.locator(`[data-catalog-entry="${entry.slug}"]`);
     // Use real pointer coordinates: the stretched link covers the preview.
@@ -44,7 +52,7 @@ test("representative card hit areas navigate with non-wrapping Previous/Next bou
     await expect(breadcrumb.getByRole("listitem")).toHaveCount(2);
     await expect(breadcrumb.getByRole("link")).toHaveAttribute(
       "href",
-      "/catalog",
+      group.href,
     );
     await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
       entry.title,
@@ -52,8 +60,8 @@ test("representative card hit areas navigate with non-wrapping Previous/Next bou
     const pagination = page.getByRole("navigation", {
       name: "Previous and next",
     });
-    const previous = catalogEntries[index - 1];
-    const next = catalogEntries[index + 1];
+    const previous = entries[index - 1];
+    const next = entries[index + 1];
     if (previous)
       await expect(
         pagination.getByRole("link", {
@@ -220,29 +228,29 @@ for (const width of [390]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`${home}/catalog/impact`);
+    await page.goto(`${home}/experiences/energy-charge`);
     if (width < 761)
       await page
-        .getByRole("button", { name: "Catalog menu", exact: true })
+        .getByRole("button", { name: "Experiences menu", exact: true })
         .click();
     await expect(
       page
-        .getByRole("navigation", { name: "Catalog", exact: true })
+        .getByRole("navigation", { name: "Experiences", exact: true })
         .locator('[aria-current="page"]'),
-    ).toHaveText("Impact");
+    ).toHaveText("Energy charge");
     if (width < 761) await page.keyboard.press("Escape");
     const destinations = [
-      catalogEntries[0],
-      catalogEntries.find((entry) => entry.slug === "echo-vision")!,
-      catalogEntries.at(-1)!,
+      experiences[0],
+      experiences.find((entry) => entry.slug === "echo-probe")!,
+      experiences.at(-1)!,
     ];
     for (const entry of destinations) {
       if (width < 761)
         await page
-          .getByRole("button", { name: "Catalog menu", exact: true })
+          .getByRole("button", { name: "Experiences menu", exact: true })
           .click();
       const nav = page.getByRole("navigation", {
-        name: "Catalog",
+        name: "Experiences",
         exact: true,
       });
       await nav.getByRole("link", { name: entry.title, exact: true }).click();
@@ -250,7 +258,7 @@ for (const width of [390]) {
       if (width < 761) {
         await expect(page.getByRole("dialog")).toHaveCount(0);
         await page
-          .getByRole("button", { name: "Catalog menu", exact: true })
+          .getByRole("button", { name: "Experiences menu", exact: true })
           .click();
       }
       await expect(nav.locator('[aria-current="page"]')).toHaveText(
@@ -264,22 +272,22 @@ for (const width of [390]) {
     await page.goBack();
     if (width < 761)
       await page
-        .getByRole("button", { name: "Catalog menu", exact: true })
+        .getByRole("button", { name: "Experiences menu", exact: true })
         .click();
     await expect(
       page
-        .getByRole("navigation", { name: "Catalog", exact: true })
+        .getByRole("navigation", { name: "Experiences", exact: true })
         .locator('[aria-current="page"]'),
     ).toHaveText(previous.title);
     if (width < 761) await page.keyboard.press("Escape");
     await page.goForward();
     if (width < 761)
       await page
-        .getByRole("button", { name: "Catalog menu", exact: true })
+        .getByRole("button", { name: "Experiences menu", exact: true })
         .click();
     await expect(
       page
-        .getByRole("navigation", { name: "Catalog", exact: true })
+        .getByRole("navigation", { name: "Experiences", exact: true })
         .locator('[aria-current="page"]'),
     ).toHaveText(last.title);
     if (width < 761) await page.keyboard.press("Escape");
@@ -291,15 +299,15 @@ test("detail mobile menu traps focus, closes, and restores the trigger", async (
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${home}/catalog/impact`);
-  const menu = page.getByRole("button", { name: "Catalog menu", exact: true });
+  const menu = page.getByRole("button", { name: "Sounds menu", exact: true });
   await menu.click();
-  const dialog = page.getByRole("dialog", { name: "Catalog menu" });
+  const dialog = page.getByRole("dialog", { name: "Sounds menu" });
   const first = dialog.getByRole("link", {
-    name: catalogEntries[0].title,
+    name: sounds[0].title,
     exact: true,
   });
   const last = dialog.getByRole("link", {
-    name: catalogEntries.at(-1)!.title,
+    name: sounds.at(-1)!.title,
     exact: true,
   });
   await expect(first).toBeFocused();
@@ -321,8 +329,11 @@ test("detail mobile menu traps focus, closes, and restores the trigger", async (
   await expect(menu).toBeFocused();
 });
 
-for (const [width, height] of [[390, 844]]) {
-  test(`cards fit and remain reachable at ${width}×${height}`, async ({
+for (const category of ["experience", "bundled"] as const) {
+  const [width, height] = [390, 844];
+  const group = catalogGroups[category];
+  const catalog = home + group.href;
+  test(`${group.title} cards fit and remain reachable at ${width}×${height}`, async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width, height });
@@ -335,18 +346,16 @@ for (const [width, height] of [[390, 844]]) {
     ).toBe(true);
     // Experience and sound covers have their own proportions. Each group
     // stays aligned, allowing fractional grid-track rounding between columns.
-    for (const group of catalogGroups) {
-      const previews = await page
-        .locator(`[data-category="${group.category}"] .catalog-card-preview`)
-        .evaluateAll((nodes) =>
-          nodes.map((node) => node.getBoundingClientRect().height),
-        );
-      expect(Math.min(...previews)).toBeGreaterThanOrEqual(160);
-      expect(Math.max(...previews) - Math.min(...previews)).toBeLessThanOrEqual(
-        1,
+    const previews = await page
+      .locator(`[data-category="${category}"] .catalog-card-preview`)
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().height),
       );
-    }
-    for (const entry of catalogEntries) {
+    expect(Math.min(...previews)).toBeGreaterThanOrEqual(160);
+    expect(Math.max(...previews) - Math.min(...previews)).toBeLessThanOrEqual(
+      1,
+    );
+    for (const entry of catalogEntriesByCategory(category)) {
       const card = page.locator(`[data-catalog-entry="${entry.slug}"]`);
       const link = card.getByRole("link");
       await link.focus();
@@ -376,7 +385,7 @@ for (const [width, height] of [[390, 844]]) {
     ).toBe(0);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
-      path: testInfo.outputPath(`catalog-${width}.png`),
+      path: testInfo.outputPath(`${category}-${width}.png`),
       fullPage: true,
     });
   });
@@ -397,7 +406,9 @@ test("simple catalog entry avoids immersive renderer requests while immersive en
           scripts.push(response);
       };
       page.on("response", record);
-      await page.goto(`${home}/catalog/${slug}`);
+      await page.goto(
+        home + catalogEntries.find((entry) => entry.slug === slug)!.href,
+      );
       await page.waitForLoadState("networkidle");
       // Immersive routes replace the loading placeholder with a named stage.
       // Assert the loaded UI so fast hydration cannot make this check miss it.

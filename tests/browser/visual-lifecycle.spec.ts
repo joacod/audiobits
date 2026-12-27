@@ -3,7 +3,7 @@ import { instrument, probe, dragThruster } from "./experience-probe";
 
 const home = "http://127.0.0.1:3100";
 
-for (const route of ["/catalog/energy-charge"]) {
+for (const route of ["/experiences/energy-charge"]) {
   test(`charge keyboard repeats preserve the hold without page scrolling on ${route}`, async ({
     page,
   }) => {
@@ -113,7 +113,7 @@ test("charge graphics release resources on fallback and navigation", async ({
 }) => {
   await trackGraphics(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${home}/catalog/energy-charge`);
+  await page.goto(`${home}/experiences/energy-charge`);
   const rings = page.locator(".charge-rings");
   await expect(rings).toHaveAttribute("data-renderer", "webgl");
   for (let pass = 0; pass < 2; pass++) {
@@ -140,7 +140,7 @@ test("charge shader failure preserves holding without leaking resources", async 
 }) => {
   await trackGraphics(page, true);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${home}/catalog/energy-charge`);
+  await page.goto(`${home}/experiences/energy-charge`);
   const start = page.getByRole("button", {
     name: "Hold to charge",
     exact: true,
@@ -164,7 +164,7 @@ test("thruster shader failure preserves dragging and releases allocations", asyn
 }) => {
   await trackGraphics(page, true, "webgl2");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${home}/catalog/reactive-thruster`);
+  await page.goto(`${home}/experiences/reactive-thruster`);
   await expect(page.locator(".thruster-ribbons")).toHaveAttribute(
     "data-renderer",
     "unavailable",
