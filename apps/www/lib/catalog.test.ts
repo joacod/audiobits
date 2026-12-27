@@ -1,5 +1,6 @@
 import registry from "../../../registry.json" with { type: "json" };
 import { expect, test } from "vitest";
+import { validateRecipe } from "audiobits";
 import {
   energyChargeExperience,
   lightsaberExperience,
@@ -219,12 +220,14 @@ test("Echo Vision installs the existing Echo Probe sound source", () => {
 test("the audition queue has one validated definition per source with its installed export", async () => {
   const { publicSounds } = await import("./public-sounds");
   const { sourceExample, parametersFor } = await import("./gallery");
-  const { recipeHash } = await import("../../../scripts/staging");
   expect(new Set(publicSounds.map((item) => item.id)).size).toBe(44);
-  expect(
-    new Set(publicSounds.map((item) => recipeHash(item.recipe))).size,
-  ).toBe(publicSounds.length);
+  const definitions = new Set<string>();
   for (const { source, recipe } of publicSounds) {
+    const result = validateRecipe(recipe);
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    const definition = JSON.stringify(result.recipe);
+    expect(definitions.has(definition), source.exportName).toBe(false);
+    definitions.add(definition);
     const item = registry.items.find((item) => item.name === source.parent)!;
     const file = item.files.find((f) =>
       f.path.endsWith("/" + source.parent + "/recipe.ts"),

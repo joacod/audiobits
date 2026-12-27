@@ -147,28 +147,3 @@
     }
   }
 }
-@layer components {
-  .foundation .audition .review textarea,
-  .foundation .audition .review select {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    min-height: 44px;
-    padding: 0.5rem;
-    background: var(--graphite);
-    border: 1px solid var(--graphite-edge);
-    color: var(--ink);
-    font-size: 0.85rem;
-  }
-  .foundation .audition .review textarea {
-    min-height: 4rem;
-  }
-  .foundation .audition .review summary {
-    cursor: pointer;
-    min-height: 44px;
-  }
-  .foundation .sound-browser > .audio-controls {
-    margin-bottom: 1rem;
-    font-size: 0.8rem;
-  }
-}

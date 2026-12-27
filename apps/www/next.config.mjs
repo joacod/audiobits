@@ -3,11 +3,6 @@ import { createMDX } from "fumadocs-mdx/next";
 
 export default createMDX()({
   reactStrictMode: true,
-  // Only the explicitly enabled development server discovers local routes.
-  ...(process.env.NODE_ENV === "development" &&
-    process.env.AUDIOBITS_TRIAGE === "1" && {
-      pageExtensions: ["local.tsx", "local.ts", "tsx", "ts", "jsx", "js"],
-    }),
   transpilePackages: ["audiobits"],
   async redirects() {
     const experiences = registry.items
