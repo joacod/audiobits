@@ -1,69 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import type { Recipe } from "audiobits";
-import { parametersFor, type SoundSource } from "../lib/gallery";
-import type { VisualFamily } from "../lib/waveform-painter";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { publicSounds } from "../lib/public-sounds";
 import { registryItem } from "../lib/registry";
-import { useCollectionSession, type Preview } from "./collection-session";
+import { useCollectionSession } from "./collection-session";
 import { OutputScope } from "./output-scope";
 import { RecipeTools } from "./recipe-tools";
 import "./sound-browser.css";
 
-export type BrowserEntry = Preview & {
-  title: string;
-  group: string;
-  category: string;
-  domain: string;
-  functionalCategory?: string;
-  material?: string;
-  roles?: string[];
-  timbre?: readonly string[];
-  ucs?: string;
-  tags: string[];
-  family: VisualFamily;
-  source?: SoundSource;
-  original?: Recipe;
-  status?: string;
-  repo?: string;
-};
-
-export type Selection = {
-  id: string;
-  recipe: Recipe;
-  seed: number | null;
-  parameters: Record<string, number>;
-  compare: (recipe: Recipe) => void;
-  stop: () => void;
-  focus: () => void;
-};
-
-function ReviewPanel({
-  selection,
-  children,
-}: {
-  selection: Selection;
-  children: (selection: Selection) => ReactNode;
-}) {
-  return children(selection);
-}
+type BrowserEntry = (typeof publicSounds)[number];
 
 const publicFacets = {
   Category: (entry: BrowserEntry) => entry.category,
   Playback: (entry: BrowserEntry) => entry.recipe.kind,
   Domain: (entry: BrowserEntry) => entry.domain,
-  Function: (entry: BrowserEntry) => entry.functionalCategory ?? [],
-  Role: (entry: BrowserEntry) => entry.roles ?? [],
-  Material: (entry: BrowserEntry) => entry.material ?? [],
+  Function: (entry: BrowserEntry) => entry.functionalCategory,
+  Role: (entry: BrowserEntry) => entry.roles,
+  Material: (entry: BrowserEntry) => entry.material,
   Tag: (entry: BrowserEntry) => entry.tags,
-  Timbre: (entry: BrowserEntry) => [...(entry.timbre ?? [])],
+  Timbre: (entry: BrowserEntry) => entry.timbre,
   Source: (entry: BrowserEntry) =>
     entry.recipe.layers.map(({ source }) =>
       source.type === "oscillator" ? source.waveform : source.type,
@@ -82,44 +38,18 @@ function validSeed(text: string) {
 
 export function SoundBrowser({
   entries,
-  review,
 }: {
   entries: readonly BrowserEntry[];
-  review?: {
-    panel: (selection: Selection) => ReactNode;
-    edit: (
-      id: string,
-      recipe: Recipe,
-      seed: number,
-      parameters: Record<string, number>,
-    ) => Promise<boolean>;
-    tools: ReactNode;
-    busy: boolean;
-  };
 }) {
   const session = useCollectionSession(entries);
   const [query, setQuery] = useState("");
-  const facets: Record<string, (entry: BrowserEntry) => string | string[]> =
-    review
-      ? {
-          Status: (entry: BrowserEntry) =>
-            entry.status === "reject"
-              ? ["reject"]
-              : ["active", entry.status ?? "unreviewed"],
-          Repo: (entry: BrowserEntry) => entry.repo!,
-          Category: publicFacets.Category,
-          Playback: publicFacets.Playback,
-          Timbre: publicFacets.Source,
-        }
-      : {
-          ...publicFacets,
-          ...(entries.some((entry) => entry.ucs)
-            ? { UCS: (entry: BrowserEntry) => entry.ucs ?? [] }
-            : {}),
-        };
-  const [filters, setFilters] = useState<Record<string, string>>(
-    review ? { Status: "active" } : {},
-  );
+  const facets: Record<string, (entry: BrowserEntry) => string | string[]> = {
+    ...publicFacets,
+    ...(entries.some((entry) => entry.ucs)
+      ? { UCS: (entry: BrowserEntry) => entry.ucs ?? [] }
+      : {}),
+  };
+  const [filters, setFilters] = useState<Record<string, string>>({});
   const [chosen, setChosen] = useState(entries[0]?.id);
   const [seeds, setSeeds] = useState<Record<string, string>>({});
   const [repeat, setRepeat] = useState(false);
@@ -139,10 +69,10 @@ export function SoundBrowser({
       entry.material,
       entry.ucs,
       entry.recipe.kind,
-      ...(entry.roles ?? []),
-      ...(entry.timbre ?? []),
+      ...entry.roles,
+      ...entry.timbre,
       ...entry.tags,
-      entry.source?.parent,
+      entry.source.parent,
     ]
       .join(" ")
       .toLowerCase();
@@ -159,8 +89,7 @@ export function SoundBrowser({
   const index = matches.indexOf(entry);
   const recipe = session.recipes[id];
   const parameters = Object.entries(recipe?.parameters ?? {});
-  const seed =
-    seeds[id] ?? String(entry?.settings?.seed ?? entry?.preset?.seed ?? 42);
+  const seed = seeds[id] ?? "42";
   const status = session.playing[id] ?? "ready";
   const busy = session.active || status === "starting";
 
@@ -172,7 +101,6 @@ export function SoundBrowser({
     desk.current?.focus({ preventScroll: true });
   }
   function select(next: BrowserEntry) {
-    if (review?.busy) return;
     stop();
     setChosen(next.id);
     focusDesk();
@@ -283,10 +211,9 @@ export function SoundBrowser({
   return (
     <div className="sound-browser">
       <header>
-        <h1>{review ? "Local triage" : "Sound browser"}</h1>
+        <h1>Sound browser</h1>
         <Link href="/catalog">Sound covers ↗</Link>
       </header>
-      {review?.tools}
       <div className="queue-filters">
         <input
           type="search"
@@ -355,10 +282,7 @@ export function SoundBrowser({
                 <span>{String(i + 1).padStart(2, "0")}</span>
                 <span>
                   {item.title}
-                  <small>
-                    {item.group}
-                    {item.status && " · " + item.status}
-                  </small>
+                  <small>{item.group}</small>
                 </span>
               </button>
             ))}
@@ -459,33 +383,6 @@ export function SoundBrowser({
                   </div>
                 </div>
               </div>
-              {review && (
-                <ReviewPanel
-                  selection={{
-                    id,
-                    recipe,
-                    seed: validSeed(seed),
-                    parameters: session.controls[id],
-                    stop,
-                    focus: focusDesk,
-                    compare: (next) => {
-                      const controls = parametersFor(
-                        next,
-                        session.controls[id],
-                      );
-                      for (const [key, p] of Object.entries(
-                        next.parameters ?? {},
-                      )) {
-                        if (controls[key] < p.min || controls[key] > p.max)
-                          controls[key] = p.default;
-                      }
-                      session.applyRecipe(id, next, controls);
-                    },
-                  }}
-                >
-                  {review.panel}
-                </ReviewPanel>
-              )}
               <div className="catalog-playback">
                 {parameters.map(([name, p], i) => (
                   <div key={name}>
@@ -551,66 +448,25 @@ export function SoundBrowser({
                   <p role="alert">Enter a seed from 0 to 4294967295.</p>
                 )}
               </div>
-              {entry.source && (
-                <p>
-                  Source · {registryItem(entry.source.parent).title} /{" "}
-                  <code>{entry.source.exportName}</code>
-                </p>
-              )}
-              {entry.original &&
-              JSON.stringify(recipe) === JSON.stringify(entry.original) ? (
-                <details>
-                  <summary>Original JSON</summary>
-                  <pre>{JSON.stringify(recipe, null, 2)}</pre>
-                </details>
-              ) : (
-                <RecipeTools
-                  key={id}
-                  kind={id}
-                  includeSeed
-                  original={entry.original ?? entry.recipe}
-                  source={entry.source}
-                  recipe={recipe}
-                  controls={session.controls[id]}
-                  seed={validSeed(seed)}
-                  onApply={async (next, restore) => {
-                    if (review) {
-                      const value = restore
-                        ? (entry.preset?.seed ?? 42)
-                        : validSeed(seed);
-                      if (value === null) {
-                        session.setError("Enter a valid seed before saving.");
-                        return false;
-                      }
-                      stop();
-                      if (
-                        !(await review.edit(
-                          id,
-                          next,
-                          value,
-                          parametersFor(
-                            next,
-                            restore ? entry.preset?.parameters : {},
-                          ),
-                        ))
-                      )
-                        return false;
-                    }
-                    session.applyRecipe(id, next);
-                    return true;
-                  }}
-                  onReset={() => {
-                    if (review)
-                      session.applyRecipe(
-                        id,
-                        entry.original ?? entry.recipe,
-                        entry.preset?.parameters,
-                      );
-                    else session.resetControl(id);
-                    changeSeed(String(entry.preset?.seed ?? 42));
-                  }}
-                />
-              )}
+              <p>
+                Source · {registryItem(entry.source.parent).title} /{" "}
+                <code>{entry.source.exportName}</code>
+              </p>
+              <RecipeTools
+                key={id}
+                kind={id}
+                includeSeed
+                original={entry.recipe}
+                source={entry.source}
+                recipe={recipe}
+                controls={session.controls[id]}
+                seed={validSeed(seed)}
+                onApply={(next) => session.applyRecipe(id, next)}
+                onReset={() => {
+                  session.resetControl(id);
+                  changeSeed("42");
+                }}
+              />
             </>
           )}
         </section>

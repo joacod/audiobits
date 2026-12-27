@@ -19,16 +19,9 @@ import type {
 import { parametersFor, sounds } from "../lib/gallery";
 import { prepareAudioPlayback } from "../lib/audio-gestures";
 
-export type Preview = {
+type Preview = {
   id: string;
   recipe: Recipe;
-  settings?: { seed: number; parameters: Record<string, number> };
-  preset?: {
-    gainDb?: number;
-    pan?: number;
-    seed?: number;
-    parameters?: Record<string, number>;
-  };
 };
 
 const subscribeHydration = () => () => {};
@@ -57,9 +50,9 @@ export function useCollectionSession(queue?: readonly Preview[]) {
   );
   const [controls, setControls] = useState(() =>
     Object.fromEntries(
-      Object.values(entries).map(({ id, recipe, preset, settings }) => [
+      Object.values(entries).map(({ id, recipe }) => [
         id,
-        parametersFor(recipe, settings?.parameters ?? preset?.parameters),
+        parametersFor(recipe),
       ]),
     ),
   );
@@ -126,17 +119,14 @@ export function useCollectionSession(queue?: readonly Preview[]) {
   }, [stopAll, audition]);
   const resetControl = useCallback(
     (kind: string) => {
-      const next = parametersFor(
-        entries[kind].recipe,
-        entries[kind].preset?.parameters,
-      );
+      const next = parametersFor(entries[kind].recipe);
       controlValues.current = { ...controlValues.current, [kind]: next };
       setControls(controlValues.current);
     },
     [entries],
   );
   const applyRecipe = useCallback(
-    (kind: string, recipe: Recipe, parameters?: Record<string, number>) => {
+    (kind: string, recipe: Recipe) => {
       stopAll();
       setError("");
       definitions.current[kind]?.dispose();
@@ -145,7 +135,7 @@ export function useCollectionSession(queue?: readonly Preview[]) {
       setRecipes((value) => ({ ...value, [kind]: recipe }));
       controlValues.current = {
         ...controlValues.current,
-        [kind]: parametersFor(recipe, parameters),
+        [kind]: parametersFor(recipe),
       };
       setControls(controlValues.current);
     },
@@ -184,11 +174,7 @@ export function useCollectionSession(queue?: readonly Preview[]) {
       setError("Audio is still loading. Retry Play.");
       return;
     }
-    const preset = entries[kind].preset;
-    const seed =
-      seeds.current[kind] === undefined
-        ? (entries[kind].settings?.seed ?? preset?.seed ?? 42)
-        : seeds.current[kind];
+    const seed = seeds.current[kind] === undefined ? 42 : seeds.current[kind];
     if (seed == null) {
       setError("Enter a valid seed before Play.");
       return;
@@ -223,8 +209,6 @@ export function useCollectionSession(queue?: readonly Preview[]) {
       const trigger = () => {
         if (token !== request.current || document.hidden) return;
         const voice = definition.play({
-          ...(preset?.gainDb !== undefined && { gainDb: preset.gainDb }),
-          ...(preset?.pan !== undefined && { pan: preset.pan }),
           seed,
           bus: route.current!,
           parameters: controlValues.current[kind],

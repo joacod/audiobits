@@ -188,23 +188,3 @@ test("mobile filters and parent sources stay usable", async ({
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect.poll(async () => (await probe(page)).sources).toBeGreaterThan(0);
 });
-
-test("production does not serve the local queue or accept review requests", async ({
-  request,
-}) => {
-  const url = "http://127.0.0.1:3100/triage";
-  const headers = {
-    "x-audiobits-triage": "1",
-    origin: "http://127.0.0.1:3100",
-  };
-  for (const endpoint of [url, url + "/data"]) {
-    const response = await request.get(endpoint, { headers, maxRedirects: 0 });
-    expect(response.status()).toBe(404);
-  }
-  const write = await request.post(url + "/data", {
-    headers,
-    data: {},
-    maxRedirects: 0,
-  });
-  expect(write.status()).toBe(404);
-});

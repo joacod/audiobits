@@ -25,11 +25,11 @@ export const RecipeTools = memo(function RecipeTools({
   kind: string;
   original: Recipe;
   includeSeed?: boolean;
-  source?: SoundSource;
+  source: SoundSource;
   recipe: Recipe;
   seed: number | null;
   controls: Readonly<Record<string, number>>;
-  onApply(recipe: Recipe, restore?: boolean): void | Promise<boolean>;
+  onApply(recipe: Recipe): void;
   onReset(): void;
 }) {
   const [draft, setDraft] = useState(() => JSON.stringify(recipe, null, 2));
@@ -38,7 +38,7 @@ export const RecipeTools = memo(function RecipeTools({
   const [copyState, setCopyState] = useState("");
   const { copy, status, ready, copying, copied } = useCopyFeedback();
 
-  async function apply() {
+  function apply() {
     if (new TextEncoder().encode(draft).byteLength > 32768) {
       setIssues(["$: Recipe text is limited to 32 KiB."]);
       return;
@@ -59,7 +59,7 @@ export const RecipeTools = memo(function RecipeTools({
         ]);
         return;
       }
-      if ((await onApply(result.recipe)) === false) return;
+      onApply(result.recipe);
       setIssues([]);
       setCopyState("Recipe applied. Play to hear the new definition.");
     } catch (cause) {
@@ -68,8 +68,8 @@ export const RecipeTools = memo(function RecipeTools({
       ]);
     }
   }
-  async function restore() {
-    if ((await onApply(original, true)) === false) return;
+  function restore() {
+    onApply(original);
     onReset();
     setDraft(JSON.stringify(original, null, 2));
     setIssues([]);
@@ -77,29 +77,26 @@ export const RecipeTools = memo(function RecipeTools({
   }
   return (
     <>
-      {source && (
-        <CatalogInstall slug={source.parent}>
-          <UsageCode
-            slug={kind}
-            code={sourceExample(
-              source,
-              controls,
-              seed ?? 42,
-              recipe,
-              includeSeed,
-            )}
-            disabled={seed === null}
-          />
-        </CatalogInstall>
-      )}
+      <CatalogInstall slug={source.parent}>
+        <UsageCode
+          slug={kind}
+          code={sourceExample(
+            source,
+            controls,
+            seed ?? 42,
+            recipe,
+            includeSeed,
+          )}
+          disabled={seed === null}
+        />
+      </CatalogInstall>
       <section className="catalog-inspector recipe-tools">
         <h2>Customize or inspect</h2>
         <details>
           <summary>Recipe</summary>
           <p>
             Apply valid JSON edits to hear and copy them. Copy Recipe returns
-            the applied definition.{" "}
-            {source && "The Add command installs catalog defaults."}
+            the applied definition. The Add command installs catalog defaults.
           </p>
           <div className="audio-controls">
             <Button
