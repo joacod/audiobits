@@ -14,13 +14,14 @@ async function catalogSignal(
   seed: number,
   action: "natural" | "early" | "live" | "cancel" = "natural",
 ) {
-  async function render() {
+  const recipe = sounds[kind];
+  async function render(dry = false) {
     const context = new OfflineAudioContext(1, rate * 2, rate);
-    const recipe = sounds[kind];
+    const plan = compile(recipe, parametersFor(recipe, control), seed);
     const graph = createGraph(
       context,
       context.destination,
-      compile(recipe, parametersFor(recipe, control), seed),
+      dry ? { ...plan, effectChain: [] } : plan,
       0.05,
       -12,
       0,
@@ -64,16 +65,40 @@ async function catalogSignal(
   }
   const managed = await render(),
     replay = await render();
+  // Chromium can sum three or more inputs in different orders. A shared
+  // recursive filter amplifies that rounding. Compare the dry samples directly
+  // and check both the waveform and sample-to-sample changes after filtering.
+  const filteredMix =
+    recipe.layers.length > 2 &&
+    recipe.effects?.some((effect) => effect.type === "filter");
+  const dry = filteredMix ? await render(true) : managed;
+  const dryReplay = filteredMix ? await render(true) : replay;
   let difference = 0,
+    errorEnergy = 0,
+    previousError = 0,
+    managedEnergy = 0,
     energy = 0,
     latePeak = 0;
   for (let i = 0; i < managed.length; i++) {
     require(Number.isFinite(replay[i]) &&
       Number.isFinite(managed[i]), "Nonfinite catalog signal");
-    difference = Math.max(difference, Math.abs(managed[i] - replay[i]));
+    const error = managed[i] - replay[i];
+    difference = Math.max(
+      difference,
+      Math.abs(dry[i] - dryReplay[i]),
+      Math.abs(error - previousError),
+    );
+    previousError = error;
+    errorEnergy += error ** 2;
+    managedEnergy += managed[i] ** 2;
     energy += replay[i] ** 2;
-    if (i > rate * 1.6) latePeak = Math.max(latePeak, Math.abs(replay[i]));
+    if (i > rate * 1.6)
+      latePeak = Math.max(latePeak, Math.abs(managed[i]), Math.abs(replay[i]));
   }
-  return { difference, energy, latePeak, action };
+  const scenario = `${kind} at ${rate} Hz, control ${control}, seed ${seed}, ${action}`;
+  require(errorEnergy <= energy * 1e-8, `Replay waveform drift: ${scenario}`);
+  require(Math.abs(managedEnergy - energy) <=
+    energy * 1e-6, `Replay energy drift: ${scenario}`);
+  return { difference, energy, latePeak, action, scenario };
 }
 Object.assign(globalThis, { catalogSignal });
