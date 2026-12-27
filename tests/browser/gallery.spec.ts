@@ -76,7 +76,7 @@ test("catalog dry signals replay seeded noise, live smoothing and releases", asy
     expect(result.latePeak).toBe(0);
   }
   console.log(
-    `Catalog signal ${browser.browserType().name()} ${browser.version()}: ${results.length} scenarios; max dry or step difference ${Math.max(...results.map((r) => r.difference))}`,
+    `Catalog signal ${browser.browserType().name()} ${browser.version()}: ${results.length} scenarios; max replay or step difference ${Math.max(...results.map((r) => r.difference))}`,
   );
 });
 
