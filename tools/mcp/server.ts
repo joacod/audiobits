@@ -16,6 +16,7 @@ import {
   compatibilityOutput,
   errorOutput,
 } from "./contracts.js";
+import { acousticsOutput, settings, type localRenderer } from "./acoustics.js";
 import { diagnostic } from "./errors.js";
 import { installedRuntime } from "./project.js";
 
@@ -52,7 +53,9 @@ async function result(
   }
 }
 
-export function createServer() {
+export function createServer(
+  analyze?: Awaited<ReturnType<typeof localRenderer>>,
+) {
   const server = new McpServer(
     { name: "audiobits-local", version: "0.1.0" },
     {
@@ -233,6 +236,20 @@ export function createServer() {
         ),
       })),
   );
+
+  if (analyze)
+    server.registerTool(
+      "analyze_recipe_acoustics",
+      {
+        description:
+          "Render one validated recipe state through the matching local Chromium renderer. Offline metrics only. One centered voice, -12 dB master, 2 s sustained hold, 12 s maximum including tails. Check truncated and warnings.",
+        inputSchema: settings.extend({ projectPath }),
+        outputSchema: acousticsOutput,
+        annotations: offline,
+      },
+      ({ projectPath, ...input }, ctx) =>
+        result(() => analyze(projectPath, input, ctx.mcpReq.signal)),
+    );
 
   return server;
 }

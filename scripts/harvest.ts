@@ -1,3 +1,4 @@
+import { controlStates } from "./control-states.ts";
 import assert from "node:assert/strict";
 import { checkNyquist } from "../packages/audiobits/src/compiler/graph";
 import { compile } from "../packages/audiobits/src/compiler/plan";
@@ -98,26 +99,6 @@ export function reconcileHarvest(
     candidates.push(prior);
   }
   return { candidates, history, added, changed, missing };
-}
-
-function controlStates(recipe: Candidate["recipe"]) {
-  const states: Record<string, number>[] = [{}];
-  const parameters = Object.entries(recipe.parameters ?? {});
-  for (const [name, { min, max }] of parameters)
-    states.push({ [name]: min }, { [name]: max });
-  // Exercise joint extremes and opposing controls without an exponential sweep.
-  if (parameters.length > 1)
-    for (const bound of ["min", "max"] as const) {
-      const all = Object.fromEntries(
-        parameters.map(([key, p]) => [key, p[bound]]),
-      );
-      states.push(all);
-      for (const [name, p] of parameters.length === 2
-        ? parameters.slice(0, 1)
-        : parameters)
-        states.push({ ...all, [name]: bound === "min" ? p.max : p.min });
-    }
-  return states;
 }
 
 export function verifyHarvest(

@@ -14,14 +14,7 @@ import { confirmation } from "../../catalog/recipes/confirmation/recipe";
 import { impact } from "../../catalog/recipes/impact/recipe";
 import { thruster } from "../../catalog/recipes/thruster/recipe";
 
-async function waitForCleanup(ready: () => boolean) {
-  const deadline = performance.now() + 1000;
-  while (!ready()) {
-    require(performance.now() <
-      deadline, "Offline ended callbacks did not arrive");
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-}
+import { waitForCleanup } from "./offline-cleanup";
 function require(condition: boolean, message: string) {
   if (!condition) throw new Error(message);
 }

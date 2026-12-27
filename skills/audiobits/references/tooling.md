@@ -85,6 +85,18 @@ continue with public exports, installed metadata and the commands in [catalog](c
 | `validate_recipe`     | JSON recipe validation with the installed runtime               |
 | `check_compatibility` | Catalog requirements compared with installed capabilities       |
 
+A sixth tool, `analyze_recipe_acoustics`, requires an explicitly configured
+local renderer. Only use it when listed. Supply JSON `recipe`, optional
+`projectPath`, `parameters`, `seed` and `sampleRate`. Check the reported
+versions, settings, window, `truncated` and warnings. A success describes one
+offline voice. Live behavior and listening still need separate verification.
+The host can append `--renderer` and the absolute path to a trusted, prepared
+AudioBits checkout's `scripts/render-acoustics.mjs` at server launch. This
+executes local code and requires local Chromium and matching runtime versions.
+The Skill includes no browser or renderer. Skip unavailable analysis and
+report the gap. Never install a renderer automatically or import private
+compiler modules into a consumer.
+
 Inspect actual tool schemas before calling. Runtime tools accept `projectPath`,
 which overrides the launch default. Select the root with `package.json` and
 `node_modules/audiobits`; resolution never falls back to an ancestor or the

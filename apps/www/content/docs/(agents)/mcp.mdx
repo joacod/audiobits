@@ -24,6 +24,12 @@ does not register or start this server.
 | `validate_recipe`     | Validate JSON recipe data with the consumer's installed runtime.                                                                                            |
 | `check_compatibility` | Compare an item's declared requirements with installed schema and capabilities.                                                                             |
 
+An optional sixth tool, `analyze_recipe_acoustics`, appears when the host
+configures a trusted local Chromium renderer. It measures one validated recipe
+state with a matching runtime version. Check the reported settings, warnings,
+and window for truncation. The Skill and npm package include no renderer.
+Without one, continue with validation and verify playback in the browser.
+
 Inspect the connected server's actual tool schemas before calling. Runtime tools
 accept `projectPath`, overriding the launch default. Select a trusted project
 root containing `package.json` and `node_modules/audiobits`. Resolution does not

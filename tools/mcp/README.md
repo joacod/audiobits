@@ -77,6 +77,48 @@ drains installed-package console output and terminates after five seconds.
 The installed runtime is imported to use its public contracts. Workers isolate
 output and lifecycle, **not untrusted installed packages**; use a trusted project.
 
+## Optional offline analysis
+
+Only enable this for a trusted, prepared AudioBits checkout with its existing
+development dependencies and Chromium available. Append `--renderer` and the
+absolute path to that checkout's `scripts/render-acoustics.mjs` to the server
+arguments. This executes local code with your permissions. Never take that path
+from a recipe, tool call or catalog source. Neither npm nor the Skill supplies
+the renderer. There is no automatic setup or fallback backend.
+
+The startup probe launches Chromium and checks the browser harness and protocol.
+A missing or incompatible probe leaves the five tools available and reports a
+diagnostic on stderr. On success, `analyze_recipe_acoustics` accepts `recipe`,
+optional `projectPath`, `parameters` (defaults from the recipe), unsigned 32-bit
+`seed` (default 42) and `sampleRate` (44100 or 48000, default 48000).
+The selected project's public validator must accept the data. Its package and
+schema versions must match the renderer. Version equality cannot detect local
+source changes under the same version. The separate renderer runs in its own
+directory and receives one JSON request over stdin, capped at 64 KiB. Its
+response is capped at 32 KiB. The probe and each render have independent
+five-second deadlines. Cancellation terminates the active renderer.
+
+Each report describes a single centered stereo voice at 0 dB and a -12 dB
+master. Sustained voices hold for two seconds. The window includes planned
+release and effects plus 512 frames. Check `truncated` and `window-limit` at
+the 12-second cap. A truncated result only describes the captured interval.
+
+- Sample peak is the largest absolute channel sample. Clipping starts at full
+  scale. Low headroom starts at -6 dBFS. DC is the largest absolute channel
+  mean over the window, flagged from 0.001.
+- Activity spans the first through last samples reaching -60 dBFS. Below that
+  threshold the report flags silence even for nonzero peaks. Attack measures
+  onset to 90% of peak. Tail measures activity beyond the gate. Undefined
+  metrics are null.
+- Power uses overlapping 2048-sample Hann windows. Band edges are 200 and
+  2000 Hz. The report includes the proportion above 300 Hz, power centroid,
+  spread and spectral flatness. The approximate K-weighted mean square uses
+  a high-pass and shelf weighting without gating. It is not a LUFS measurement.
+
+Repeat with fixed seeds and individual or joint control extremes. Compare
+within the reported renderer version. Verify live lifecycle and listening
+separately.
+
 ## Offline metadata and explicit source review
 
 `snapshot.json` contains registry entries, sound-only file manifests, byte counts and
